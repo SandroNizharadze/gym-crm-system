@@ -1,0 +1,24 @@
+# Gym CRM Initial Data
+# Format:
+# TRAINEE,firstName,lastName,dateOfBirth,address
+# TRAINER,firstName,lastName,specialization
+# TRAINING,traineeId,trainerId,trainingName,trainingType,trainingDate,duration
+
+# Trainees
+TRAINEE,Vazha,Melikishvili,1990-05-15,48 Beri Gabriel Salosi
+TRAINEE,Giorgi,Urtmelidze,1988-08-20,14 Agmashenebeli Avenue
+TRAINEE,Teona,Malxazishvili,1995-03-10,11 Tsereteli Street
+TRAINEE,Irakli,Tabatadze,1992-11-25,11 Tsereteli Street
+
+# Trainers
+TRAINER,Teimuraz,Gogochuri,Yoga
+TRAINER,Giorgi,Vasadze,Cardio
+TRAINER,Otar,Kiteishvili,Strength Training
+TRAINER,Nodar,Dumbadze,Pilates
+
+# Trainings
+TRAINING,1,1,Morning Yoga Session,Yoga,2024-01-15,60
+TRAINING,1,2,Evening Cardio,Cardio,2024-01-16,45
+TRAINING,2,3,Strength Building,Strength Training,2024-01-17,90
+TRAINING,3,1,Yoga Basics,Yoga,2024-01-18,60
+TRAINING,4,4,Pilates Introduction,Pilates,2024-01-19,75
