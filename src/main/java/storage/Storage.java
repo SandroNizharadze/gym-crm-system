@@ -1,6 +1,5 @@
 package storage;
 
-import model.User;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
@@ -8,9 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
-import util.*;
+import service.TraineeService;
+import service.TrainerService;
 
 import javax.annotation.PostConstruct;
 import java.io.BufferedReader;
@@ -19,11 +20,8 @@ import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-
-import static util.UsernameGenerator.generateUsername;
 
 /**
  * In-memory storage for all entities using separate namespaces
@@ -45,10 +43,14 @@ public class Storage {
     @Value("${storage.data.file}")
     private Resource dataFile;
 
+    // Lazy injection to avoid circular dependency during bean creation
+    @Lazy
     @Autowired
-    private UsernameGenerator usernameGenerator;
+    private TraineeService traineeService;
+
+    @Lazy
     @Autowired
-    private PasswordGenerator passwordGenerator;
+    private TrainerService trainerService;
 
     /**
      * Initialize storage with data from file after bean construction
@@ -131,15 +133,8 @@ public class Storage {
         LocalDate dateOfBirth = LocalDate.parse(parts[3].trim());
         String address = parts[4].trim();
 
-        // Generate username and password for loaded data
-        Set<String> existingUsernames = getAllExistingUsernames();
-        String username = generateUsername(firstName, lastName, existingUsernames);
-        String password = passwordGenerator.generatePassword();
-
-
-        User user = new User(firstName, lastName, null, null, true);
-        Trainee trainee = new Trainee(traineeIdGenerator.getAndIncrement(), dateOfBirth, address, user);
-        traineeStorage.put(trainee.getId(), trainee);
+        // Delegate to TraineeService - it handles username/password generation
+        traineeService.createTrainee(firstName, lastName, dateOfBirth, address, true);
 
         logger.debug("Loaded trainee: {} {}", firstName, lastName);
     }
@@ -149,9 +144,8 @@ public class Storage {
         String lastName = parts[2].trim();
         String specialization = parts[3].trim();
 
-        User user = new User(firstName, lastName, null, null, true);
-        Trainer trainer = new Trainer(trainerIdGenerator.getAndIncrement(), specialization, user);
-        trainerStorage.put(trainer.getId(), trainer);
+        // Delegate to TrainerService - it handles username/password generation
+        trainerService.createTrainer(firstName, lastName, specialization, true);
 
         logger.debug("Loaded trainer: {} {}", firstName, lastName);
     }
@@ -171,8 +165,7 @@ public class Storage {
                 trainingName,
                 trainingType,
                 trainingDate,
-                duration
-        );
+                duration);
         trainingStorage.put(training.getId(), training);
 
         logger.debug("Loaded training: {}", trainingName);
@@ -250,19 +243,6 @@ public class Storage {
     }
 
     // ==================== Utility Methods ====================
-
-    private Set<String> getAllExistingUsernames() {
-        Set<String> usernames = ConcurrentHashMap.newKeySet();
-
-        for (Trainee trainee : traineeStorage.values()) {
-            usernames.add(trainee.getUser().getUsername());
-        }
-        for (Trainer trainer : trainerStorage.values()) {
-            usernames.add(trainer.getUser().getUsername());
-        }
-
-        return usernames;
-    }
 
     public void clearAll() {
         traineeStorage.clear();

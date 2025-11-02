@@ -9,15 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import util.PasswordGenerator;
-import util.UsernameGenerator;
 
 import javax.swing.text.html.Option;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Service class for managing Trainee operations
@@ -30,8 +26,7 @@ public class TraineeService {
     private static final Logger logger = LoggerFactory.getLogger(TraineeService.class);
 
     private TraineeDao traineeDao;
-    private UsernameGenerator usernameGenerator;
-    private PasswordGenerator passwordGenerator;
+    private UserService userService;
 
     @Autowired
     public void setTraineeDao(TraineeDao traineeDao) {
@@ -39,32 +34,19 @@ public class TraineeService {
     }
 
     @Autowired
-    public void setUsernameGenerator(UsernameGenerator usernameGenerator) {
-        this.usernameGenerator = usernameGenerator;
+    public void setUserService(UserService userService) {
+        this.userService = userService;
     }
-
-    @Autowired
-    public void setPasswordGenerator(PasswordGenerator passwordGenerator) {
-        this.passwordGenerator = passwordGenerator;
-    }
-
 
     public Trainee createTrainee(String firstName, String lastName, LocalDate dateOfBirth,
-                                 String address, Boolean isActive) {
+            String address, Boolean isActive) {
         logger.info("Creating trainee profile for: {} {}", firstName, lastName);
 
         // Validate inputs
         validateTraineeInputs(firstName, lastName);
 
-        // Get existing usernames to ensure uniqueness
-        Set<String> existingUsernames = getAllExistingUsernames();
-
-        // Generate username and password
-        String username = usernameGenerator.generateUsername(firstName, lastName, existingUsernames);
-        String password = passwordGenerator.generatePassword();
-
-        // Create User object
-        User user = new User(firstName, lastName, username, password, isActive);
+        // Create User with globally unique username via UserService
+        User user = userService.createUser(firstName, lastName, isActive);
 
         // Create Trainee object
         Trainee trainee = new Trainee(null, dateOfBirth, address, user);
@@ -72,23 +54,23 @@ public class TraineeService {
         // Save trainee
         Trainee createdTrainee = traineeDao.create(trainee);
 
-        logger.info("Trainee profile created successfully with username: {}", username);
+        logger.info("Trainee profile created successfully with username: {}", user.getUsername());
         return createdTrainee;
     }
 
     /**
      * Update an existing trainee profile
      *
-     * @param id trainee ID
-     * @param firstName first name
-     * @param lastName last name
+     * @param id          trainee ID
+     * @param firstName   first name
+     * @param lastName    last name
      * @param dateOfBirth date of birth
-     * @param address address
-     * @param isActive active status
+     * @param address     address
+     * @param isActive    active status
      * @return updated trainee
      */
     public Trainee updateTrainee(Long id, String firstName, String lastName, LocalDate dateOfBirth,
-                                 String address, Boolean isActive) {
+            String address, Boolean isActive) {
         // validate input
         validateTraineeInputs(firstName, lastName);
 
@@ -117,9 +99,9 @@ public class TraineeService {
         return updatedTrainee;
     }
 
-
     /**
      * Delete a trainee profile by ID
+     * 
      * @param id trainee ID
      * @return true if deleted, false if not found
      */
@@ -137,9 +119,9 @@ public class TraineeService {
         return deleted;
     }
 
-
     /**
      * Get a trainee profile by ID
+     * 
      * @param id trainee ID
      * @return Optional containing the trainee if found
      */
@@ -150,6 +132,7 @@ public class TraineeService {
 
     /**
      * Get a trainee profile by username
+     * 
      * @param username trainee username
      * @return Optional containing the trainee if found
      */
@@ -158,9 +141,9 @@ public class TraineeService {
         return traineeDao.findByUsername(username);
     }
 
-
     /**
      * Get all trainee profiles
+     * 
      * @return list of all trainees
      */
     public List<Trainee> getAllTrainees() {
@@ -180,13 +163,4 @@ public class TraineeService {
         }
     }
 
-    /**
-     * Retrieve all existing usernames to ensure uniqueness
-     * @return set of existing usernames
-     */
-    private Set<String> getAllExistingUsernames() {
-        return traineeDao.findAll().stream()
-                .map(trainee -> trainee.getUser().getUsername())
-                .collect(Collectors.toSet());
-    }
 }

@@ -1,6 +1,5 @@
 package util;
 
-import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -14,7 +13,6 @@ import java.util.Set;
 public class UsernameGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(UsernameGenerator.class);
-    private static final String SEPARATOR = ".";
 
     /**
      * Generate a unique username based on first and last name
@@ -44,6 +42,8 @@ public class UsernameGenerator {
             serialNumber++;
         }
 
+        logger.debug("List of existing usernames: {}", existingUsernames);
+
         if (serialNumber == 2)
         logger.debug("Username {} already exists; hence generated username: {}", baseUsername, username);
         else if (serialNumber > 2) {
@@ -53,13 +53,5 @@ public class UsernameGenerator {
             logger.info("Generated username: {}", username);
         }
         return username;
-
-
-
-
-
-
-
     }
-
 }

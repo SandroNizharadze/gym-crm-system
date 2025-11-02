@@ -12,7 +12,7 @@ TRAINEE,Irakli,Tabatadze,1992-11-25,11 Tsereteli Street
 
 # Trainers
 TRAINER,Teimuraz,Gogochuri,Yoga
-TRAINER,Giorgi,Vasadze,Cardio
+TRAINER,Giorgi,Urtmelidze,Cardio
 TRAINER,Otar,Kiteishvili,Strength Training
 TRAINER,Nodar,Dumbadze,Pilates
 

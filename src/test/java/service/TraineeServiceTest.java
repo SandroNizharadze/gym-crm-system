@@ -1,4 +1,305 @@
 package service;
 
-public class TraineeServiceTest {
+import dao.TraineeDao;
+import model.Trainee;
+import model.User;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for TraineeService
+ * Tests trainee CRUD operations and UserService integration
+ */
+@ExtendWith(MockitoExtension.class)
+class TraineeServiceTest {
+
+    @Mock
+    private TraineeDao traineeDao;
+
+    @Mock
+    private UserService userService;
+
+    @InjectMocks
+    private TraineeService traineeService;
+
+    private User testUser;
+    private Trainee testTrainee;
+
+    @BeforeEach
+    void setUp() {
+        testUser = new User("John", "Doe", "JohnDoe", "Pass123456", true);
+        testTrainee = new Trainee(1L, LocalDate.of(1990, 5, 15), "123 Main St", testUser);
+    }
+
+    @Test
+    void testCreateTrainee_Success() {
+        // Given
+        String firstName = "John";
+        String lastName = "Doe";
+        LocalDate dateOfBirth = LocalDate.of(1990, 5, 15);
+        String address = "123 Main St";
+        Boolean isActive = true;
+
+        when(userService.createUser(firstName, lastName, isActive)).thenReturn(testUser);
+        when(traineeDao.create(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.createTrainee(firstName, lastName, dateOfBirth, address, isActive);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(testTrainee.getId(), result.getId());
+        assertEquals(dateOfBirth, result.getDateOfBirth());
+        assertEquals(address, result.getAddress());
+
+        verify(userService).createUser(firstName, lastName, isActive);
+        verify(traineeDao).create(argThat(trainee -> trainee.getUser().equals(testUser) &&
+                trainee.getDateOfBirth().equals(dateOfBirth) &&
+                trainee.getAddress().equals(address)));
+    }
+
+    @Test
+    void testCreateTrainee_NullFirstName_ThrowsException() {
+        // When & Then
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> traineeService.createTrainee(null, "Doe", LocalDate.now(), "Address", true));
+
+        assertEquals("FirstName cannot be null or empty", exception.getMessage());
+        verify(userService, never()).createUser(anyString(), anyString(), anyBoolean());
+        verify(traineeDao, never()).create(any(Trainee.class));
+    }
+
+    @Test
+    void testCreateTrainee_EmptyFirstName_ThrowsException() {
+        // When & Then
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> traineeService.createTrainee("  ", "Doe", LocalDate.now(), "Address", true));
+
+        assertEquals("FirstName cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void testCreateTrainee_NullLastName_ThrowsException() {
+        // When & Then
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> traineeService.createTrainee("John", null, LocalDate.now(), "Address", true));
+
+        assertEquals("LastName cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void testCreateTrainee_EmptyLastName_ThrowsException() {
+        // When & Then
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> traineeService.createTrainee("John", "", LocalDate.now(), "Address", true));
+
+        assertEquals("LastName cannot be null or empty", exception.getMessage());
+    }
+
+    @Test
+    void testCreateTrainee_InactiveUser() {
+        // Given
+        String firstName = "Jane";
+        String lastName = "Smith";
+        LocalDate dateOfBirth = LocalDate.of(1995, 3, 20);
+        String address = "456 Elm St";
+        Boolean isActive = false;
+
+        User inactiveUser = new User(firstName, lastName, "JaneSmith", "Pass789", false);
+        Trainee inactiveTrainee = new Trainee(2L, dateOfBirth, address, inactiveUser);
+
+        when(userService.createUser(firstName, lastName, isActive)).thenReturn(inactiveUser);
+        when(traineeDao.create(any(Trainee.class))).thenReturn(inactiveTrainee);
+
+        // When
+        Trainee result = traineeService.createTrainee(firstName, lastName, dateOfBirth, address, isActive);
+
+        // Then
+        assertNotNull(result);
+        assertFalse(result.getUser().isActive());
+        verify(userService).createUser(firstName, lastName, false);
+    }
+
+    @Test
+    void testUpdateTrainee_Success() {
+        // Given
+        Long traineeId = 1L;
+        String firstName = "John";
+        String lastName = "Doe";
+        LocalDate dateOfBirth = LocalDate.of(1990, 5, 15);
+        String newAddress = "999 Updated St";
+        Boolean isActive = true;
+
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.updateTrainee(traineeId, firstName, lastName, dateOfBirth, newAddress,
+                isActive);
+
+        // Then
+        assertNotNull(result);
+        verify(traineeDao).update(argThat(trainee -> trainee.getId().equals(traineeId) &&
+                trainee.getDateOfBirth().equals(dateOfBirth) &&
+                trainee.getAddress().equals(newAddress)));
+    }
+
+    @Test
+    void testUpdateTrainee_NullId() {
+        // Given
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.updateTrainee(null, "John", "Doe",
+                LocalDate.now(), "Address", true);
+
+        // Then
+        assertNotNull(result);
+        verify(traineeDao).update(any(Trainee.class));
+    }
+
+    @Test
+    void testUpdateTrainee_InvalidFirstName_ThrowsException() {
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.updateTrainee(1L, "", "Doe", LocalDate.now(), "Address", true));
+
+        verify(traineeDao, never()).update(any(Trainee.class));
+    }
+
+    @Test
+    void testDeleteTrainee_Success() {
+        // Given
+        Long traineeId = 1L;
+        when(traineeDao.delete(traineeId)).thenReturn(true);
+
+        // When
+        boolean result = traineeService.deleteTrainee(traineeId);
+
+        // Then
+        assertTrue(result);
+        verify(traineeDao).delete(traineeId);
+    }
+
+    @Test
+    void testDeleteTrainee_NotFound() {
+        // Given
+        Long traineeId = 999L;
+        when(traineeDao.delete(traineeId)).thenReturn(false);
+
+        // When
+        boolean result = traineeService.deleteTrainee(traineeId);
+
+        // Then
+        assertFalse(result);
+        verify(traineeDao).delete(traineeId);
+    }
+
+    @Test
+    void testGetTraineeById_Found() {
+        // Given
+        Long traineeId = 1L;
+        when(traineeDao.findById(traineeId)).thenReturn(Optional.of(testTrainee));
+
+        // When
+        Optional<Trainee> result = traineeService.getTraineeById(traineeId);
+
+        // Then
+        assertTrue(result.isPresent());
+        assertEquals(testTrainee, result.get());
+        verify(traineeDao).findById(traineeId);
+    }
+
+    @Test
+    void testGetTraineeById_NotFound() {
+        // Given
+        Long traineeId = 999L;
+        when(traineeDao.findById(traineeId)).thenReturn(Optional.empty());
+
+        // When
+        Optional<Trainee> result = traineeService.getTraineeById(traineeId);
+
+        // Then
+        assertFalse(result.isPresent());
+        verify(traineeDao).findById(traineeId);
+    }
+
+    @Test
+    void testGetTraineeByUsername_Found() {
+        // Given
+        String username = "JohnDoe";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+
+        // When
+        Optional<Trainee> result = traineeService.getTraineeByUsername(username);
+
+        // Then
+        assertTrue(result.isPresent());
+        assertEquals(testTrainee, result.get());
+        verify(traineeDao).findByUsername(username);
+    }
+
+    @Test
+    void testGetTraineeByUsername_NotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.empty());
+
+        // When
+        Optional<Trainee> result = traineeService.getTraineeByUsername(username);
+
+        // Then
+        assertFalse(result.isPresent());
+        verify(traineeDao).findByUsername(username);
+    }
+
+    @Test
+    void testGetAllTrainees() {
+        // Given
+        User user2 = new User("Jane", "Smith", "JaneSmith", "Pass789", true);
+        Trainee trainee2 = new Trainee(2L, LocalDate.of(1995, 3, 20), "456 Elm St", user2);
+        List<Trainee> trainees = Arrays.asList(testTrainee, trainee2);
+
+        when(traineeDao.findAll()).thenReturn(trainees);
+
+        // When
+        List<Trainee> result = traineeService.getAllTrainees();
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertTrue(result.contains(testTrainee));
+        assertTrue(result.contains(trainee2));
+        verify(traineeDao).findAll();
+    }
+
+    @Test
+    void testGetAllTrainees_EmptyList() {
+        // Given
+        when(traineeDao.findAll()).thenReturn(Arrays.asList());
+
+        // When
+        List<Trainee> result = traineeService.getAllTrainees();
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(traineeDao).findAll();
+    }
 }

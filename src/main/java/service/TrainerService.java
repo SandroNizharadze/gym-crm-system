@@ -7,12 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import util.PasswordGenerator;
-import util.UsernameGenerator;
 
-import javax.swing.text.html.Option;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Service class for managing Trainer operations
@@ -23,8 +19,7 @@ public class TrainerService {
     private static final Logger logger = LoggerFactory.getLogger(TrainerService.class);
 
     private TrainerDao trainerDao;
-    private UsernameGenerator usernameGenerator;
-    private PasswordGenerator passwordGenerator;
+    private UserService userService;
 
     @Autowired
     public void setTrainerDao(TrainerDao trainerDao) {
@@ -32,22 +27,17 @@ public class TrainerService {
     }
 
     @Autowired
-    public void setUsernameGenerator(UsernameGenerator usernameGenerator) {
-        this.usernameGenerator = usernameGenerator;
+    public void setUserService(UserService userService) {
+        this.userService = userService;
     }
-
-    @Autowired
-    public void setPasswordGenerator(PasswordGenerator passwordGenerator) {
-        this.passwordGenerator = passwordGenerator;
-    }
-
 
     /**
      * Create a new trainer profile
-     * @param firstName first name
-     * @param lastName last name
+     * 
+     * @param firstName      first name
+     * @param lastName       last name
      * @param specialization specialization
-     * @param isActive active status
+     * @param isActive       active status
      * @return the created Trainer with credentials
      */
     public Trainer createTrainer(String firstName, String lastName, String specialization, Boolean isActive) {
@@ -56,41 +46,34 @@ public class TrainerService {
         // Validate inputs
         validateTrainerInputs(firstName, lastName, specialization);
 
-        // Get existing usernames to ensure uniqueness
-        Set<String> existingUsernames = getAllExistingUsernames();
-
-        // Generate username and password
-        String username = usernameGenerator.generateUsername(firstName, lastName, existingUsernames);
-        String password = passwordGenerator.generatePassword();
+        // Create User with globally unique username via UserService
+        User user = userService.createUser(firstName, lastName, isActive);
 
         // Create Trainer object
         Trainer trainer = new Trainer();
-        User user = new User();
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setUsername(username);
-        user.setPassword(password);
         trainer.setUser(user);
+        trainer.setSpecialization(specialization);
 
         // Save to DAO
         trainerDao.create(trainer);
 
-        logger.debug("Trainer created with username: {}", username);
+        logger.debug("Trainer created with username: {}", user.getUsername());
 
         return trainer;
     }
 
     /**
      * Update an existing trainer profile
-     * @param id trainer ID
-     * @param firstName first name
-     * @param lastName last name
+     * 
+     * @param id             trainer ID
+     * @param firstName      first name
+     * @param lastName       last name
      * @param specialization specialization
-     * @param isActive active status
+     * @param isActive       active status
      * @return updated Trainer
      */
     public Trainer updateTrainer(Long id, String firstName, String lastName,
-                                 String specialization, Boolean isActive) {
+            String specialization, Boolean isActive) {
         logger.info("Updating trainer with ID: {}", id);
 
         // Validate inputs
@@ -119,6 +102,7 @@ public class TrainerService {
 
     /**
      * Get trainer by ID
+     * 
      * @param id trainer ID
      * @return Optional containing Trainer if found
      */
@@ -129,6 +113,7 @@ public class TrainerService {
 
     /**
      * Get trainer by username
+     * 
      * @param username trainer's username
      * @return Optional containing Trainer if found
      */
@@ -137,9 +122,9 @@ public class TrainerService {
         return trainerDao.findByUsername(username);
     }
 
-
     /**
      * Get all trainers
+     * 
      * @return list of all trainers
      */
     public java.util.List<Trainer> getAllTrainers() {
@@ -160,16 +145,6 @@ public class TrainerService {
         if (specialization == null || specialization.trim().isEmpty()) {
             throw new IllegalArgumentException("Specialization cannot be null or empty");
         }
-    }
-
-    /**
-     * Retrieve all existing usernames to ensure uniqueness
-     * @return set of existing usernames
-     */
-    private Set<String> getAllExistingUsernames() {
-        return trainerDao.findAll().stream()
-                .map(trainer -> trainer.getUser().getUsername())
-                .collect(java.util.stream.Collectors.toSet());
     }
 
 }
