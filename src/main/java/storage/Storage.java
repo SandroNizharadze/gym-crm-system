@@ -194,18 +194,10 @@ public class Storage {
         logger.debug("Deleted trainee with ID: {}", id);
     }
 
-    public Long getNextTraineeId() {
-        return traineeIdGenerator.get();
-    }
-
     // ==================== Trainer Storage Methods ====================
 
     public Map<Long, Trainer> getTrainerStorage() {
         return new HashMap<>(trainerStorage);
-    }
-
-    public Trainer getTrainer(Long id) {
-        return trainerStorage.get(id);
     }
 
     public void saveTrainer(Trainer trainer) {
@@ -214,10 +206,6 @@ public class Storage {
         }
         trainerStorage.put(trainer.getId(), trainer);
         logger.debug("Saved trainer with ID: {}", trainer.getId());
-    }
-
-    public Long getNextTrainerId() {
-        return trainerIdGenerator.get();
     }
 
     // ==================== Training Storage Methods ====================
@@ -236,10 +224,6 @@ public class Storage {
         }
         trainingStorage.put(training.getId(), training);
         logger.debug("Saved training with ID: {}", training.getId());
-    }
-
-    public Long getNextTrainingId() {
-        return trainingIdGenerator.get();
     }
 
     // ==================== Utility Methods ====================
