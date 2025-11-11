@@ -47,13 +47,20 @@ public class TraineeService {
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
-        // Create Trainee object
-        Trainee trainee = new Trainee(null, dateOfBirth, address, user);
+        // Create Trainee object (now extends User)
+        Trainee trainee = new Trainee();
+        trainee.setFirstName(user.getFirstName());
+        trainee.setLastName(user.getLastName());
+        trainee.setUsername(user.getUsername());
+        trainee.setPassword(user.getPassword());
+        trainee.setActive(user.isActive());
+        trainee.setDateOfBirth(dateOfBirth);
+        trainee.setAddress(address);
 
         // Save trainee
         Trainee createdTrainee = traineeDao.create(trainee);
 
-        logger.info("Trainee profile created successfully with username: {}", user.getUsername());
+        logger.info("Trainee profile created successfully with username: {}", trainee.getUsername());
         return createdTrainee;
     }
 
@@ -82,10 +89,10 @@ public class TraineeService {
 
         Trainee trainee = existingTrainee.get();
 
-        // Update User fields
-        trainee.getUser().setFirstName(firstName);
-        trainee.getUser().setLastName(lastName);
-        trainee.getUser().setActive(isActive);
+        // Update User fields (Trainee now extends User)
+        trainee.setFirstName(firstName);
+        trainee.setLastName(lastName);
+        trainee.setActive(isActive);
 
         // Update Trainee fields
         trainee.setDateOfBirth(dateOfBirth);

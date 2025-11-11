@@ -70,12 +70,12 @@ public class UserService {
      */
     public Set<String> getAllExistingUsernames() {
         Set<String> usernames = storage.getTraineeStorage().values().stream()
-                .map(trainee -> trainee.getUser().getUsername())
+                .map(trainee -> trainee.getUsername())
                 .collect(Collectors.toSet());
 
         // Add trainer usernames to the same set
         usernames.addAll(storage.getTrainerStorage().values().stream()
-                .map(trainer -> trainer.getUser().getUsername())
+                .map(trainer -> trainer.getUsername())
                 .collect(Collectors.toSet()));
 
         logger.trace("Retrieved {} existing usernames globally", usernames.size());

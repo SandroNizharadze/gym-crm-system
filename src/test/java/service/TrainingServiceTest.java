@@ -51,8 +51,9 @@ class TrainingServiceTest {
         User traineeUser = new User("John", "Doe", "JohnDoe", "Pass123", true);
         User trainerUser = new User("Jane", "Smith", "JaneSmith", "Pass456", true);
 
-        testTrainee = new Trainee(1L, LocalDate.of(1990, 5, 15), "123 Main St", traineeUser);
-        testTrainer = new Trainer(1L, "Yoga", trainerUser);
+        testTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "Pass123", true, 
+                                  LocalDate.of(1990, 5, 15), "123 Main St");
+        testTrainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "Pass456", true, "Yoga");
 
         testTraining = new Training(1L, 1L, 1L, "Morning Session",
                 "Yoga", LocalDate.now(), 60);

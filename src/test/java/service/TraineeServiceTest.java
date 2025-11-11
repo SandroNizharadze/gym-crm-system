@@ -41,7 +41,8 @@ class TraineeServiceTest {
     @BeforeEach
     void setUp() {
         testUser = new User("John", "Doe", "JohnDoe", "Pass123456", true);
-        testTrainee = new Trainee(1L, LocalDate.of(1990, 5, 15), "123 Main St", testUser);
+        testTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "Pass123456", true,
+                LocalDate.of(1990, 5, 15), "123 Main St");
     }
 
     @Test
@@ -66,7 +67,7 @@ class TraineeServiceTest {
         assertEquals(address, result.getAddress());
 
         verify(userService).createUser(firstName, lastName, isActive);
-        verify(traineeDao).create(argThat(trainee -> trainee.getUser().equals(testUser) &&
+        verify(traineeDao).create(argThat(trainee -> trainee.getUsername().equals(testUser.getUsername()) &&
                 trainee.getDateOfBirth().equals(dateOfBirth) &&
                 trainee.getAddress().equals(address)));
     }
@@ -123,7 +124,8 @@ class TraineeServiceTest {
         Boolean isActive = false;
 
         User inactiveUser = new User(firstName, lastName, "JaneSmith", "Pass789", false);
-        Trainee inactiveTrainee = new Trainee(2L, dateOfBirth, address, inactiveUser);
+        Trainee inactiveTrainee = new Trainee(2L, firstName, lastName, "JaneSmith", "Pass789", false,
+                dateOfBirth, address);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(inactiveUser);
         when(traineeDao.create(any(Trainee.class))).thenReturn(inactiveTrainee);
@@ -133,7 +135,7 @@ class TraineeServiceTest {
 
         // Then
         assertNotNull(result);
-        assertFalse(result.getUser().isActive());
+        assertFalse(result.isActive());
         verify(userService).createUser(firstName, lastName, false);
     }
 
@@ -273,7 +275,8 @@ class TraineeServiceTest {
     void testGetAllTrainees() {
         // Given
         User user2 = new User("Jane", "Smith", "JaneSmith", "Pass789", true);
-        Trainee trainee2 = new Trainee(2L, LocalDate.of(1995, 3, 20), "456 Elm St", user2);
+        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "JaneSmith", "Pass789", true,
+                LocalDate.of(1995, 3, 20), "456 Elm St");
         List<Trainee> trainees = Arrays.asList(testTrainee, trainee2);
 
         when(traineeDao.findAll()).thenReturn(trainees);

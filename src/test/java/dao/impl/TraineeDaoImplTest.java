@@ -35,8 +35,8 @@ public class TraineeDaoImplTest {
     void setup() {
         User testUser = new User("John", "Doe", "John.Doe",
                 "password123", true);
-        testTrainee = new Trainee(1L, LocalDate.of(1990, 1, 1),
-                "123 Main St", testUser);
+        testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "password123", true,
+                LocalDate.of(1990, 1, 1), "123 Main St");
     }
 
     @Test
@@ -177,6 +177,5 @@ public class TraineeDaoImplTest {
         assertEquals(1, result.size());
         assertTrue(result.contains(testTrainee));
     }
-
 
 }

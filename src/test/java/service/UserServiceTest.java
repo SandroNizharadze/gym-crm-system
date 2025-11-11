@@ -159,8 +159,8 @@ class UserServiceTest {
         User user1 = new User("John", "Doe", "JohnDoe", "pass1", true);
         User user2 = new User("Jane", "Smith", "JaneSmith", "pass2", true);
 
-        Trainee trainee1 = new Trainee(1L, LocalDate.now(), "Address1", user1);
-        Trainee trainee2 = new Trainee(2L, LocalDate.now(), "Address2", user2);
+        Trainee trainee1 = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
+        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "JaneSmith", "pass2", true, LocalDate.now(), "Address2");
 
         traineeStorage.put(1L, trainee1);
         traineeStorage.put(2L, trainee2);
@@ -181,8 +181,8 @@ class UserServiceTest {
         User user1 = new User("Bob", "Johnson", "BobJohnson", "pass1", true);
         User user2 = new User("Alice", "Williams", "AliceWilliams", "pass2", true);
 
-        Trainer trainer1 = new Trainer(1L, "Yoga", user1);
-        Trainer trainer2 = new Trainer(2L, "Cardio", user2);
+        Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "BobJohnson", "pass1", true, "Yoga");
+        Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "AliceWilliams", "pass2", true, "Cardio");
 
         trainerStorage.put(1L, trainer1);
         trainerStorage.put(2L, trainer2);
@@ -203,8 +203,8 @@ class UserServiceTest {
         User traineeUser = new User("John", "Doe", "JohnDoe", "pass1", true);
         User trainerUser = new User("Jane", "Smith", "JaneSmith", "pass2", true);
 
-        Trainee trainee = new Trainee(1L, LocalDate.now(), "Address1", traineeUser);
-        Trainer trainer = new Trainer(1L, "Yoga", trainerUser);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "pass2", true, "Yoga");
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -225,8 +225,8 @@ class UserServiceTest {
         User traineeUser = new User("John", "Doe", "JohnDoe", "pass1", true);
         User trainerUser = new User("John", "Doe", "JohnDoe1", "pass2", true);
 
-        Trainee trainee = new Trainee(1L, LocalDate.now(), "Address1", traineeUser);
-        Trainer trainer = new Trainer(1L, "Yoga", trainerUser);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
+        Trainer trainer = new Trainer(1L, "John", "Doe", "JohnDoe1", "pass2", true, "Yoga");
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -245,7 +245,7 @@ class UserServiceTest {
     void testUsernameExists_True() {
         // Given
         User user = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee trainee = new Trainee(1L, LocalDate.now(), "Address1", user);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
         // When
@@ -259,7 +259,7 @@ class UserServiceTest {
     void testUsernameExists_False() {
         // Given
         User user = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee trainee = new Trainee(1L, LocalDate.now(), "Address1", user);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
         // When
@@ -291,7 +291,7 @@ class UserServiceTest {
     void testUsernameExists_InTrainerStorage() {
         // Given
         User user = new User("Jane", "Smith", "JaneSmith", "pass1", true);
-        Trainer trainer = new Trainer(1L, "Yoga", user);
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "pass1", true, "Yoga");
         trainerStorage.put(1L, trainer);
 
         // When
@@ -305,7 +305,7 @@ class UserServiceTest {
     void testCreateUser_ChecksGlobalUsernames() {
         // Given - Add existing trainee with username "JohnDoe"
         User existingUser = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee existingTrainee = new Trainee(1L, LocalDate.now(), "Address", existingUser);
+        Trainee existingTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address");
         traineeStorage.put(1L, existingTrainee);
 
         // Mock behavior: when creating new trainer with same name, should pass existing
