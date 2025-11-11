@@ -200,12 +200,21 @@ public class Storage {
         return new HashMap<>(trainerStorage);
     }
 
+    public Trainer getTrainer(Long id) {
+        return trainerStorage.get(id);
+    }
+
     public void saveTrainer(Trainer trainer) {
         if (trainer.getId() == null) {
             trainer.setId(trainerIdGenerator.getAndIncrement());
         }
         trainerStorage.put(trainer.getId(), trainer);
         logger.debug("Saved trainer with ID: {}", trainer.getId());
+    }
+
+    public void deleteTrainer(Long id) {
+        trainerStorage.remove(id);
+        logger.debug("Deleted trainer with ID: {}", id);
     }
 
     // ==================== Training Storage Methods ====================
