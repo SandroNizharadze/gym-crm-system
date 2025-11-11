@@ -6,6 +6,7 @@ import model.Training;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
@@ -20,20 +21,20 @@ import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * In-memory storage for all entities using separate namespaces
+ * Each Map is injected as a separate Spring bean for better modularity
  */
 @Component
 public class Storage {
     private static final Logger logger = LoggerFactory.getLogger(Storage.class);
 
-    // Separate storage maps for each entity type
-    private final Map<Long, Trainee> traineeStorage = new ConcurrentHashMap<>();
-    private final Map<Long, Trainer> trainerStorage = new ConcurrentHashMap<>();
-    private final Map<Long, Training> trainingStorage = new ConcurrentHashMap<>();
+    // Separate storage maps for each entity type (injected as beans)
+    private final Map<Long, Trainee> traineeStorage;
+    private final Map<Long, Trainer> trainerStorage;
+    private final Map<Long, Training> trainingStorage;
 
     // ID generators for each entity
     private final AtomicLong traineeIdGenerator = new AtomicLong(1);
@@ -51,6 +52,21 @@ public class Storage {
     @Lazy
     @Autowired
     private TrainerService trainerService;
+
+    /**
+     * Constructor with dependency injection for storage maps
+     * Each Map is a separate Spring bean as per task requirements
+     */
+    @Autowired
+    public Storage(
+            @Qualifier("traineeStorage") Map<Long, Trainee> traineeStorage,
+            @Qualifier("trainerStorage") Map<Long, Trainer> trainerStorage,
+            @Qualifier("trainingStorage") Map<Long, Training> trainingStorage) {
+        this.traineeStorage = traineeStorage;
+        this.trainerStorage = trainerStorage;
+        this.trainingStorage = trainingStorage;
+        logger.info("Storage initialized with separate Map beans");
+    }
 
     /**
      * Initialize storage with data from file after bean construction
