@@ -21,7 +21,7 @@ public class StorageConfig {
      * Bean for Trainee storage
      * @return Map to store Trainee entities
      */
-    @Bean(name = "traineeStorage")
+    @Bean()
     public Map<Long, Trainee> traineeStorage() {
         return new ConcurrentHashMap<>();
     }
@@ -30,7 +30,7 @@ public class StorageConfig {
      * Bean for Trainer storage
      * @return Map to store Trainer entities
      */
-    @Bean(name = "trainerStorage")
+    @Bean()
     public Map<Long, Trainer> trainerStorage() {
         return new ConcurrentHashMap<>();
     }
@@ -39,7 +39,7 @@ public class StorageConfig {
      * Bean for Training storage
      * @return Map to store Training entities
      */
-    @Bean(name = "trainingStorage")
+    @Bean()
     public Map<Long, Training> trainingStorage() {
         return new ConcurrentHashMap<>();
     }

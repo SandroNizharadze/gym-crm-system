@@ -6,7 +6,6 @@ import model.Training;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
@@ -59,9 +58,9 @@ public class Storage {
      */
     @Autowired
     public Storage(
-            @Qualifier("traineeStorage") Map<Long, Trainee> traineeStorage,
-            @Qualifier("trainerStorage") Map<Long, Trainer> trainerStorage,
-            @Qualifier("trainingStorage") Map<Long, Training> trainingStorage) {
+            Map<Long, Trainee> traineeStorage,
+            Map<Long, Trainer> trainerStorage,
+            Map<Long, Training> trainingStorage) {
         this.traineeStorage = traineeStorage;
         this.trainerStorage = trainerStorage;
         this.trainingStorage = trainingStorage;
