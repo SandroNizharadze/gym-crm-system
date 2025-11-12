@@ -39,3 +39,4 @@ build/
 
 ### Other
 .git-workflow-guide.md
+/logs

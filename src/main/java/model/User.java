@@ -24,7 +24,6 @@ public class User {
         this.username = username;
         this.password = password;
         this.isActive = isActive == null || isActive;
-
     }
 
     @Override

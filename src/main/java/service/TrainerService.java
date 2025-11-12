@@ -49,15 +49,19 @@ public class TrainerService {
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
-        // Create Trainer object
+        // Create Trainer object (now extends User)
         Trainer trainer = new Trainer();
-        trainer.setUser(user);
+        trainer.setFirstName(user.getFirstName());
+        trainer.setLastName(user.getLastName());
+        trainer.setUsername(user.getUsername());
+        trainer.setPassword(user.getPassword());
+        trainer.setActive(user.isActive());
         trainer.setSpecialization(specialization);
 
         // Save to DAO
         trainerDao.create(trainer);
 
-        logger.debug("Trainer created with username: {}", user.getUsername());
+        logger.debug("Trainer created with username: {}", trainer.getUsername());
 
         return trainer;
     }
@@ -88,9 +92,10 @@ public class TrainerService {
 
         Trainer trainer = existingTrainerOpt.get();
 
-        // Update fields
-        trainer.getUser().setFirstName(firstName);
-        trainer.getUser().setLastName(lastName);
+        // Update fields (Trainer now extends User)
+        trainer.setFirstName(firstName);
+        trainer.setLastName(lastName);
+        trainer.setActive(isActive);
         trainer.setSpecialization(specialization);
 
         // Save updated trainer

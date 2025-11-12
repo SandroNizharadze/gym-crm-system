@@ -63,12 +63,12 @@ public class GymCrmApplication {
         List<Trainee> trainees = facade.getAllTrainees();
         log.info("Total Trainees: {}", trainees.size());
         trainees.forEach(t -> log.info("  - {} (ID: {})",
-                t.getUser().getUsername(), t.getId()));
+                t.getUsername(), t.getId()));
 
         List<Trainer> trainers = facade.getAllTrainers();
         log.info("Total Trainers: {}", trainers.size());
         trainers.forEach(t -> log.info("  - {} - {} (ID: {})",
-                t.getUser().getUsername(), t.getSpecialization(), t.getId()));
+                t.getUsername(), t.getSpecialization(), t.getId()));
 
         List<Training> trainings = facade.getAllTrainings();
         log.info("Total Trainings: {}", trainings.size());
@@ -84,13 +84,12 @@ public class GymCrmApplication {
                 "Johnson",
                 LocalDate.of(1993, 7, 15),
                 "456 Elm Street",
-                true
-        );
+                true);
 
         log.info("Created Trainee:");
         log.info("  ID: {}", trainee.getId());
-        log.info("  Username: {}", trainee.getUser().getUsername());
-        log.info("  Password: {}", trainee.getUser().getPassword());
+        log.info("  Username: {}", trainee.getUsername());
+        log.info("  Password: {}", trainee.getPassword());
         log.info("  Date of Birth: {}", trainee.getDateOfBirth());
         log.info("  Address: {}", trainee.getAddress());
     }
@@ -102,13 +101,12 @@ public class GymCrmApplication {
                 "Bob",
                 "Smith",
                 "CrossFit",
-                true
-        );
+                true);
 
         log.info("Created Trainer:");
         log.info("  ID: {}", trainer.getId());
-        log.info("  Username: {}", trainer.getUser().getUsername());
-        log.info("  Password: {}", trainer.getUser().getPassword());
+        log.info("  Username: {}", trainer.getUsername());
+        log.info("  Password: {}", trainer.getPassword());
         log.info("  Specialization: {}", trainer.getSpecialization());
     }
 
@@ -123,12 +121,11 @@ public class GymCrmApplication {
 
             Trainee updated = facade.updateTrainee(
                     id,
-                    trainee.getUser().getFirstName(),
-                    trainee.getUser().getLastName(),
+                    trainee.getFirstName(),
+                    trainee.getLastName(),
                     trainee.getDateOfBirth(),
                     "999 Updated Avenue",
-                    true
-            );
+                    true);
 
             log.info("Updated Trainee ID {}: New Address = {}", id, updated.getAddress());
         }
@@ -147,8 +144,7 @@ public class GymCrmApplication {
                     "Morning Session",
                     "General Fitness",
                     LocalDate.now(),
-                    60
-            );
+                    60);
 
             log.info("Created Training:");
             log.info("  ID: {}", training.getId());

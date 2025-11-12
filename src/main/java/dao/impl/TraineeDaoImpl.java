@@ -30,7 +30,7 @@ public class TraineeDaoImpl implements TraineeDao {
 
     @Override
     public Trainee create(Trainee trainee) {
-        logger.info("Creating trainee: {}", trainee.getUser().getUsername());
+        logger.info("Creating trainee: {}", trainee.getUsername());
         storage.saveTrainee(trainee);
         logger.debug("Trainee created with ID: {}", trainee.getId());
         return trainee;
@@ -76,7 +76,7 @@ public class TraineeDaoImpl implements TraineeDao {
         logger.debug("Finding trainee with username: {}", username);
 
         return storage.getTraineeStorage().values().stream()
-                .filter(trainee -> trainee.getUser() != null && username.equals(trainee.getUser().getUsername()))
+                .filter(trainee -> username.equals(trainee.getUsername()))
                 .findFirst();
     }
 
