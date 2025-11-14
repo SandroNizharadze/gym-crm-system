@@ -3,6 +3,7 @@ package config;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
+import model.TrainingType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -41,6 +42,15 @@ public class StorageConfig {
      */
     @Bean()
     public Map<Long, Training> trainingStorage() {
+        return new ConcurrentHashMap<>();
+    }
+
+    /**
+     * Bean for TrainingType storage
+     * @return Map to store TrainingType entities
+     */
+    @Bean()
+    public Map<Long, TrainingType> trainingTypeStorage() {
         return new ConcurrentHashMap<>();
     }
 }

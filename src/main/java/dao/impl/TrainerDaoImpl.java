@@ -49,6 +49,20 @@ public class TrainerDaoImpl implements TrainerDao {
     }
 
     @Override
+    public boolean delete(Long id) {
+        logger.info("Deleting trainer with ID: {}", id);
+
+        if (storage.getTrainer(id) == null) {
+            logger.warn("Trainer with ID: {} not found for deletion", id);
+            return false;
+        }
+
+        storage.deleteTrainer(id);
+        logger.debug("Trainer with ID: {} deleted successfully", id);
+        return true;
+    }
+
+    @Override
     public Optional<Trainer> findById(Long id) {
         logger.info("Finding trainer with ID: {}", id);
         Trainer trainer = storage.getTrainer(id);

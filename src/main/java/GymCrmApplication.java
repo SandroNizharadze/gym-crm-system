@@ -72,8 +72,10 @@ public class GymCrmApplication {
 
         List<Training> trainings = facade.getAllTrainings();
         log.info("Total Trainings: {}", trainings.size());
-        trainings.forEach(t -> log.info("  - {} on {} (ID: {})",
-                t.getTrainingName(), t.getTrainingDate(), t.getId()));
+        trainings.forEach(t -> log.info("  - {} ({}) on {} (ID: {})",
+                t.getTrainingName(), 
+                t.getTrainingType() != null ? t.getTrainingType().getTrainingTypeName() : "N/A",
+                t.getTrainingDate(), t.getId()));
     }
 
     private static void createNewTrainee(GymFacade facade) {
@@ -149,7 +151,7 @@ public class GymCrmApplication {
             log.info("Created Training:");
             log.info("  ID: {}", training.getId());
             log.info("  Name: {}", training.getTrainingName());
-            log.info("  Type: {}", training.getTrainingType());
+            log.info("  Type: {}", training.getTrainingType() != null ? training.getTrainingType().getTrainingTypeName() : "N/A");
             log.info("  Date: {}", training.getTrainingDate());
             log.info("  Duration: {} minutes", training.getTrainingDuration());
         }

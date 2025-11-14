@@ -59,11 +59,11 @@ public class TrainerService {
         trainer.setSpecialization(specialization);
 
         // Save to DAO
-        trainerDao.create(trainer);
+        Trainer savedTrainer = trainerDao.create(trainer);
 
-        logger.debug("Trainer created with username: {}", trainer.getUsername());
+        logger.debug("Trainer created with username: {}", savedTrainer.getUsername());
 
-        return trainer;
+        return savedTrainer;
     }
 
     /**
@@ -106,6 +106,26 @@ public class TrainerService {
     }
 
     /**
+     * Delete a trainer profile by ID
+     * 
+     * @param id trainer ID
+     * @return true if deleted, false if not found
+     */
+    public boolean deleteTrainer(Long id) {
+        logger.info("Deleting trainer profile with ID: {}", id);
+
+        boolean deleted = trainerDao.delete(id);
+
+        if (deleted) {
+            logger.info("Trainer profile deleted successfully: {}", id);
+        } else {
+            logger.warn("Trainer profile not found for deletion: {}", id);
+        }
+
+        return deleted;
+    }
+
+    /**
      * Get trainer by ID
      * 
      * @param id trainer ID
@@ -138,7 +158,7 @@ public class TrainerService {
     }
 
     /**
-     * Get all trainers
+     * Validate trainer inputs
      */
     private void validateTrainerInputs(String firstName, String lastName, String specialization) {
         if (firstName == null || firstName.trim().isEmpty()) {

@@ -39,8 +39,8 @@ class TrainerServiceTest {
 
     @BeforeEach
     void setUp() {
-        testUser = new User("John", "Doe", "JohnDoe", "Pass123456", true);
-        testTrainer = new Trainer(1L, "John", "Doe", "JohnDoe", "Pass123456", true, "Yoga");
+        testUser = new User("John", "Doe", "John.Doe", "Pass123456", true);
+        testTrainer = new Trainer(1L, "John", "Doe", "John.Doe", "Pass123456", true, "Yoga");
     }
 
     @Test
@@ -76,8 +76,8 @@ class TrainerServiceTest {
         String specialization = "Cardio";
         Boolean isActive = true;
 
-        User cardioUser = new User(firstName, lastName, "JaneSmith", "Pass789", true);
-        Trainer cardioTrainer = new Trainer(2L, firstName, lastName, "JaneSmith", "Pass789", true, specialization);
+        User cardioUser = new User(firstName, lastName, "Jane.Smith", "Pass789", true);
+        Trainer cardioTrainer = new Trainer(2L, firstName, lastName, "Jane.Smith", "Pass789", true, specialization);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(cardioUser);
         when(trainerDao.create(any(Trainer.class))).thenReturn(cardioTrainer);
@@ -88,7 +88,7 @@ class TrainerServiceTest {
         // Then
         assertNotNull(result);
         assertEquals("Cardio", result.getSpecialization());
-        assertEquals("JaneSmith", result.getUsername());
+        assertEquals("Jane.Smith", result.getUsername());
     }
 
     @Test
@@ -163,8 +163,8 @@ class TrainerServiceTest {
         String specialization = "Strength Training";
         Boolean isActive = false;
 
-        User inactiveUser = new User(firstName, lastName, "BobJohnson", "Pass999", false);
-        Trainer inactiveTrainer = new Trainer(3L, firstName, lastName, "BobJohnson", "Pass999", false, specialization);
+        User inactiveUser = new User(firstName, lastName, "Bob.Johnson", "Pass999", false);
+        Trainer inactiveTrainer = new Trainer(3L, firstName, lastName, "Bob.Johnson", "Pass999", false, specialization);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(inactiveUser);
         when(trainerDao.create(any(Trainer.class))).thenReturn(inactiveTrainer);
@@ -187,7 +187,8 @@ class TrainerServiceTest {
         String newSpecialization = "Pilates";
         Boolean isActive = true;
 
-        Trainer updatedTrainer = new Trainer(trainerId, firstName, lastName, "JohnDoe", "Pass123456", true, newSpecialization);
+        Trainer updatedTrainer = new Trainer(trainerId, firstName, lastName, "John.Doe", "Pass123456", true, newSpecialization);
+        when(trainerDao.findById(trainerId)).thenReturn(Optional.of(testTrainer));
         when(trainerDao.update(any(Trainer.class))).thenReturn(updatedTrainer);
 
         // When
@@ -250,7 +251,7 @@ class TrainerServiceTest {
     @Test
     void testGetTrainerByUsername_Found() {
         // Given
-        String username = "JohnDoe";
+        String username = "John.Doe";
         when(trainerDao.findByUsername(username)).thenReturn(Optional.of(testTrainer));
 
         // When
@@ -279,8 +280,8 @@ class TrainerServiceTest {
     @Test
     void testGetAllTrainers() {
         // Given
-        User user2 = new User("Jane", "Smith", "JaneSmith", "Pass789", true);
-        Trainer trainer2 = new Trainer(2L, "Jane", "Smith", "JaneSmith", "Pass789", true, "Cardio");
+        User user2 = new User("Jane", "Smith", "Jane.Smith", "Pass789", true);
+        Trainer trainer2 = new Trainer(2L, "Jane", "Smith", "Jane.Smith", "Pass789", true, "Cardio");
         List<Trainer> trainers = Arrays.asList(testTrainer, trainer2);
 
         when(trainerDao.findAll()).thenReturn(trainers);
@@ -313,13 +314,13 @@ class TrainerServiceTest {
     @Test
     void testGetAllTrainers_MultipleSpecializations() {
         // Given
-        User user1 = new User("John", "Doe", "JohnDoe", "Pass1", true);
-        User user2 = new User("Jane", "Smith", "JaneSmith", "Pass2", true);
-        User user3 = new User("Bob", "Johnson", "BobJohnson", "Pass3", true);
+        User user1 = new User("John", "Doe", "John.Doe", "Pass1", true);
+        User user2 = new User("Jane", "Smith", "Jane.Smith", "Pass2", true);
+        User user3 = new User("Bob", "Johnson", "Bob.Johnson", "Pass3", true);
 
-        Trainer yogaTrainer = new Trainer(1L, "John", "Doe", "JohnDoe", "Pass1", true, "Yoga");
-        Trainer cardioTrainer = new Trainer(2L, "Jane", "Smith", "JaneSmith", "Pass2", true, "Cardio");
-        Trainer strengthTrainer = new Trainer(3L, "Bob", "Johnson", "BobJohnson", "Pass3", true, "Strength Training");
+        Trainer yogaTrainer = new Trainer(1L, "John", "Doe", "John.Doe", "Pass1", true, "Yoga");
+        Trainer cardioTrainer = new Trainer(2L, "Jane", "Smith", "Jane.Smith", "Pass2", true, "Cardio");
+        Trainer strengthTrainer = new Trainer(3L, "Bob", "Johnson", "Bob.Johnson", "Pass3", true, "Strength Training");
 
         List<Trainer> trainers = Arrays.asList(yogaTrainer, cardioTrainer, strengthTrainer);
         when(trainerDao.findAll()).thenReturn(trainers);
@@ -333,5 +334,33 @@ class TrainerServiceTest {
         assertEquals(1, result.stream().filter(t -> "Yoga".equals(t.getSpecialization())).count());
         assertEquals(1, result.stream().filter(t -> "Cardio".equals(t.getSpecialization())).count());
         assertEquals(1, result.stream().filter(t -> "Strength Training".equals(t.getSpecialization())).count());
+    }
+
+    @Test
+    void testDeleteTrainer_Success() {
+        // Given
+        Long trainerId = 1L;
+        when(trainerDao.delete(trainerId)).thenReturn(true);
+
+        // When
+        boolean result = trainerService.deleteTrainer(trainerId);
+
+        // Then
+        assertTrue(result);
+        verify(trainerDao).delete(trainerId);
+    }
+
+    @Test
+    void testDeleteTrainer_NotFound() {
+        // Given
+        Long trainerId = 999L;
+        when(trainerDao.delete(trainerId)).thenReturn(false);
+
+        // When
+        boolean result = trainerService.deleteTrainer(trainerId);
+
+        // Then
+        assertFalse(result);
+        verify(trainerDao).delete(trainerId);
     }
 }

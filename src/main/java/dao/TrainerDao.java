@@ -20,6 +20,13 @@ public interface TrainerDao {
      */
     Trainer update(Trainer trainer);
 
+    /**
+     * Delete a trainer by ID
+     * @param id the trainer ID
+     * @return true if deleted, false if not found
+     */
+    boolean delete(Long id);
+
 
     /**
      * Find a trainer by ID
