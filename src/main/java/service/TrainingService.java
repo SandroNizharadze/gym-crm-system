@@ -4,6 +4,7 @@ import dao.TraineeDao;
 import dao.TrainerDao;
 import dao.TrainingDao;
 import model.Training;
+import model.TrainingType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ public class TrainingService {
     private TrainingDao trainingDao;
     private TraineeDao traineeDao;
     private TrainerDao trainerDao;
+    private TrainingTypeService trainingTypeService;
 
     @Autowired
     public void setTrainingDao(TrainingDao trainingDao) {
@@ -37,6 +39,11 @@ public class TrainingService {
         this.trainerDao = trainerDao;
     }
 
+    @Autowired
+    public void setTrainingTypeService(TrainingTypeService trainingTypeService) {
+        this.trainingTypeService = trainingTypeService;
+    }
+
     /**
      * Validates the input parameters for creating a training session.
      * @param traineeId Trainee ID
@@ -48,11 +55,11 @@ public class TrainingService {
      * @return void
      */
     public Training createTraining(Long traineeId, Long trainerId, String trainingName,
-                                   String trainingType, LocalDate trainingDate, Integer trainingDuration) {
+                                   String trainingTypeName, LocalDate trainingDate, Integer trainingDuration) {
         logger.info("Creating training session: {} for trainee ID: {} and trainer ID: {}",
                 trainingName, traineeId, trainerId);
 
-        validateTrainingInput(traineeId, trainerId, trainingName, trainingType, trainingDate, trainingDuration);
+        validateTrainingInput(traineeId, trainerId, trainingName, trainingTypeName, trainingDate, trainingDuration);
 
         // Verify trainee exists
         if(traineeDao.findById(traineeId).isEmpty()) {
@@ -65,6 +72,10 @@ public class TrainingService {
             logger.error("Trainer with ID: {} was not found", trainerId);
             throw new IllegalArgumentException("Trainer not found with ID: " + trainerId);
         }
+
+        // Get or create training type
+        TrainingType trainingType = trainingTypeService.getTrainingTypeByName(trainingTypeName)
+                .orElseGet(() -> trainingTypeService.createTrainingType(trainingTypeName));
 
         // Create Training object
         Training training = new Training(null, traineeId, trainerId, trainingName,
@@ -120,7 +131,7 @@ public class TrainingService {
      * Validate training input parameters
      */
     private void validateTrainingInput(Long traineeId, Long trainerId, String trainingName,
-                                       String trainingType, LocalDate trainingDate, Integer trainingDuration) {
+                                       String trainingTypeName, LocalDate trainingDate, Integer trainingDuration) {
         if (traineeId == null || trainerId == null) {
             logger.error("Trainee ID and Trainer ID must not be null");
             throw new IllegalArgumentException("Trainee ID and Trainer ID must not be null");
@@ -129,9 +140,9 @@ public class TrainingService {
             logger.error("Training name must not be null or blank");
             throw new IllegalArgumentException("Training name must not be null or blank");
         }
-        if (trainingType == null || trainingType.isBlank()) {
-            logger.error("Training type must not be null or blank");
-            throw new IllegalArgumentException("Training type must not be null or blank");
+        if (trainingTypeName == null || trainingTypeName.isBlank()) {
+            logger.error("Training type name must not be null or blank");
+            throw new IllegalArgumentException("Training type name must not be null or blank");
         }
         if (trainingDate == null || trainingDate.isBefore(LocalDate.now())) {
             logger.error("Training date must not be null or in the past");

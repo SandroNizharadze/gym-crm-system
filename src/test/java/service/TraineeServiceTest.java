@@ -40,8 +40,8 @@ class TraineeServiceTest {
 
     @BeforeEach
     void setUp() {
-        testUser = new User("John", "Doe", "JohnDoe", "Pass123456", true);
-        testTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "Pass123456", true,
+        testUser = new User("John", "Doe", "John.Doe", "Pass123456", true);
+        testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "Pass123456", true,
                 LocalDate.of(1990, 5, 15), "123 Main St");
     }
 
@@ -123,8 +123,8 @@ class TraineeServiceTest {
         String address = "456 Elm St";
         Boolean isActive = false;
 
-        User inactiveUser = new User(firstName, lastName, "JaneSmith", "Pass789", false);
-        Trainee inactiveTrainee = new Trainee(2L, firstName, lastName, "JaneSmith", "Pass789", false,
+        User inactiveUser = new User(firstName, lastName, "Jane.Smith", "Pass789", false);
+        Trainee inactiveTrainee = new Trainee(2L, firstName, lastName, "Jane.Smith", "Pass789", false,
                 dateOfBirth, address);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(inactiveUser);
@@ -149,6 +149,7 @@ class TraineeServiceTest {
         String newAddress = "999 Updated St";
         Boolean isActive = true;
 
+        when(traineeDao.findById(traineeId)).thenReturn(Optional.of(testTrainee));
         when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
 
         // When
@@ -164,16 +165,14 @@ class TraineeServiceTest {
 
     @Test
     void testUpdateTrainee_NullId() {
-        // Given
-        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+        // Given - no setup needed
 
-        // When
-        Trainee result = traineeService.updateTrainee(null, "John", "Doe",
-                LocalDate.now(), "Address", true);
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.updateTrainee(null, "John", "Doe",
+                        LocalDate.now(), "Address", true));
 
-        // Then
-        assertNotNull(result);
-        verify(traineeDao).update(any(Trainee.class));
+        verify(traineeDao, never()).update(any(Trainee.class));
     }
 
     @Test
@@ -245,7 +244,7 @@ class TraineeServiceTest {
     @Test
     void testGetTraineeByUsername_Found() {
         // Given
-        String username = "JohnDoe";
+        String username = "John.Doe";
         when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
 
         // When
@@ -274,8 +273,8 @@ class TraineeServiceTest {
     @Test
     void testGetAllTrainees() {
         // Given
-        User user2 = new User("Jane", "Smith", "JaneSmith", "Pass789", true);
-        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "JaneSmith", "Pass789", true,
+        User user2 = new User("Jane", "Smith", "Jane.Smith", "Pass789", true);
+        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "Jane.Smith", "Pass789", true,
                 LocalDate.of(1995, 3, 20), "456 Elm St");
         List<Trainee> trainees = Arrays.asList(testTrainee, trainee2);
 

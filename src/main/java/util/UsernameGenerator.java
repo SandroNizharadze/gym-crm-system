@@ -24,13 +24,13 @@ public class UsernameGenerator {
      * @param existingUsernames set of existing usernames to ensure uniqueness
      * @return unique username
      */
-    public static String generateUsername(String firstName, String lastName, Set<String> existingUsernames) {
+    public String generateUsername(String firstName, String lastName, Set<String> existingUsernames) {
         if (firstName == null || lastName == null || firstName.trim().isEmpty() || lastName.trim().isEmpty()) {
             logger.error("Cannot generate username: firstName or lastName is null or empty");
             throw new IllegalArgumentException("First name and last name cannot be null or empty");
         }
 
-        String baseUsername = firstName.trim() + lastName.trim();
+        String baseUsername = firstName.trim() + "." + lastName.trim();
         String username = baseUsername;
 
         int serialNumber = 1;

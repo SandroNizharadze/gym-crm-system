@@ -3,6 +3,7 @@ package storage;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
+import model.TrainingType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,13 @@ public class Storage {
     private final Map<Long, Trainee> traineeStorage;
     private final Map<Long, Trainer> trainerStorage;
     private final Map<Long, Training> trainingStorage;
+    private final Map<Long, TrainingType> trainingTypeStorage;
 
     // ID generators for each entity
     private final AtomicLong traineeIdGenerator = new AtomicLong(1);
     private final AtomicLong trainerIdGenerator = new AtomicLong(1);
     private final AtomicLong trainingIdGenerator = new AtomicLong(1);
+    private final AtomicLong trainingTypeIdGenerator = new AtomicLong(1);
 
     @Value("${storage.data.file}")
     private Resource dataFile;
@@ -60,10 +63,12 @@ public class Storage {
     public Storage(
             Map<Long, Trainee> traineeStorage,
             Map<Long, Trainer> trainerStorage,
-            Map<Long, Training> trainingStorage) {
+            Map<Long, Training> trainingStorage,
+            Map<Long, TrainingType> trainingTypeStorage) {
         this.traineeStorage = traineeStorage;
         this.trainerStorage = trainerStorage;
         this.trainingStorage = trainingStorage;
+        this.trainingTypeStorage = trainingTypeStorage;
         logger.info("Storage initialized with separate Map beans");
     }
 
@@ -73,17 +78,41 @@ public class Storage {
     @PostConstruct
     public void init() {
         logger.info("Initializing storage from data file...");
+        
+        // Initialize default training types
+        initializeDefaultTrainingTypes();
+        
         if (dataFile != null && dataFile.exists()) {
             try {
                 loadDataFromFile();
-                logger.info("Storage initialized successfully. Trainees: {}, Trainers: {}, Trainings: {}",
-                        traineeStorage.size(), trainerStorage.size(), trainingStorage.size());
+                logger.info("Storage initialized successfully. Trainees: {}, Trainers: {}, Trainings: {}, TrainingTypes: {}",
+                        traineeStorage.size(), trainerStorage.size(), trainingStorage.size(), trainingTypeStorage.size());
             } catch (IOException e) {
                 logger.error("Failed to load data from file: {}", e.getMessage(), e);
             }
         } else {
             logger.warn("Data file not found or not configured. Starting with empty storage.");
         }
+    }
+    
+    /**
+     * Initialize default training types
+     */
+    private void initializeDefaultTrainingTypes() {
+        createDefaultTrainingType("Yoga");
+        createDefaultTrainingType("Cardio");
+        createDefaultTrainingType("Strength Training");
+        createDefaultTrainingType("CrossFit");
+        createDefaultTrainingType("Pilates");
+        createDefaultTrainingType("General Fitness");
+        logger.info("Initialized {} default training types", trainingTypeStorage.size());
+    }
+    
+    private void createDefaultTrainingType(String name) {
+        TrainingType trainingType = new TrainingType();
+        trainingType.setId(trainingTypeIdGenerator.getAndIncrement());
+        trainingType.setTrainingTypeName(name);
+        trainingTypeStorage.put(trainingType.getId(), trainingType);
     }
 
     /**
@@ -169,9 +198,21 @@ public class Storage {
         Long traineeId = Long.parseLong(parts[1].trim());
         Long trainerId = Long.parseLong(parts[2].trim());
         String trainingName = parts[3].trim();
-        String trainingType = parts[4].trim();
+        String trainingTypeName = parts[4].trim();
         LocalDate trainingDate = LocalDate.parse(parts[5].trim());
         Integer duration = Integer.parseInt(parts[6].trim());
+
+        // Find or create training type
+        TrainingType trainingType = trainingTypeStorage.values().stream()
+                .filter(type -> type.getTrainingTypeName().equals(trainingTypeName))
+                .findFirst()
+                .orElseGet(() -> {
+                    TrainingType newType = new TrainingType();
+                    newType.setId(trainingTypeIdGenerator.getAndIncrement());
+                    newType.setTrainingTypeName(trainingTypeName);
+                    trainingTypeStorage.put(newType.getId(), newType);
+                    return newType;
+                });
 
         Training training = new Training(
                 trainingIdGenerator.getAndIncrement(),
@@ -250,12 +291,31 @@ public class Storage {
         logger.debug("Saved training with ID: {}", training.getId());
     }
 
+    // ==================== TrainingType Storage Methods ====================
+
+    public Map<Long, TrainingType> getTrainingTypeStorage() {
+        return new HashMap<>(trainingTypeStorage);
+    }
+
+    public TrainingType getTrainingType(Long id) {
+        return trainingTypeStorage.get(id);
+    }
+
+    public void saveTrainingType(TrainingType trainingType) {
+        if (trainingType.getId() == null) {
+            trainingType.setId(trainingTypeIdGenerator.getAndIncrement());
+        }
+        trainingTypeStorage.put(trainingType.getId(), trainingType);
+        logger.debug("Saved training type with ID: {}", trainingType.getId());
+    }
+
     // ==================== Utility Methods ====================
 
     public void clearAll() {
         traineeStorage.clear();
         trainerStorage.clear();
         trainingStorage.clear();
+        trainingTypeStorage.clear();
         logger.info("All storage cleared");
     }
 }

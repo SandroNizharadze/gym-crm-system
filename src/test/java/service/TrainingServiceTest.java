@@ -6,6 +6,7 @@ import dao.TrainingDao;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
+import model.TrainingType;
 import model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,24 +40,33 @@ class TrainingServiceTest {
     @Mock
     private TrainerDao trainerDao;
 
+    @Mock
+    private TrainingTypeService trainingTypeService;
+
     @InjectMocks
     private TrainingService trainingService;
 
     private Trainee testTrainee;
     private Trainer testTrainer;
     private Training testTraining;
+    private TrainingType yogaType;
+    private TrainingType cardioType;
 
     @BeforeEach
     void setUp() {
-        User traineeUser = new User("John", "Doe", "JohnDoe", "Pass123", true);
-        User trainerUser = new User("Jane", "Smith", "JaneSmith", "Pass456", true);
+        User traineeUser = new User("John", "Doe", "John.Doe", "Pass123", true);
+        User trainerUser = new User("Jane", "Smith", "Jane.Smith", "Pass456", true);
 
-        testTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "Pass123", true, 
+        testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "Pass123", true, 
                                   LocalDate.of(1990, 5, 15), "123 Main St");
-        testTrainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "Pass456", true, "Yoga");
+        testTrainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "Pass456", true, "Yoga");
+
+        // Setup training types
+        yogaType = new TrainingType(1L, "Yoga");
+        cardioType = new TrainingType(2L, "Cardio");
 
         testTraining = new Training(1L, 1L, 1L, "Morning Session",
-                "Yoga", LocalDate.now(), 60);
+                yogaType, LocalDate.now(), 60);
     }
 
     @Test
@@ -71,6 +81,7 @@ class TrainingServiceTest {
 
         when(traineeDao.findById(traineeId)).thenReturn(Optional.of(testTrainee));
         when(trainerDao.findById(trainerId)).thenReturn(Optional.of(testTrainer));
+        when(trainingTypeService.getTrainingTypeByName("Yoga")).thenReturn(Optional.of(yogaType));
         when(trainingDao.create(any(Training.class))).thenReturn(testTraining);
 
         // When
@@ -81,7 +92,7 @@ class TrainingServiceTest {
         assertNotNull(result);
         assertEquals(testTraining.getId(), result.getId());
         assertEquals(trainingName, result.getTrainingName());
-        assertEquals(trainingType, result.getTrainingType());
+        assertEquals(trainingType, result.getTrainingType().getTrainingTypeName());
         assertEquals(duration, result.getTrainingDuration());
 
         verify(traineeDao).findById(traineeId);
@@ -89,7 +100,7 @@ class TrainingServiceTest {
         verify(trainingDao).create(argThat(training -> training.getTraineeId().equals(traineeId) &&
                 training.getTrainerId().equals(trainerId) &&
                 training.getTrainingName().equals(trainingName) &&
-                training.getTrainingType().equals(trainingType) &&
+                training.getTrainingType().getTrainingTypeName().equals(trainingType) &&
                 training.getTrainingDate().equals(trainingDate) &&
                 training.getTrainingDuration().equals(duration)));
     }
@@ -108,7 +119,7 @@ class TrainingServiceTest {
                 () -> trainingService.createTraining(traineeId, trainerId, "Session",
                         "Yoga", LocalDate.now(), 60));
 
-        assertEquals("Trainee with ID 999 not found", exception.getMessage());
+        assertEquals("Trainee not found with ID: 999", exception.getMessage());
         verify(traineeDao).findById(traineeId);
         verify(trainerDao, never()).findById(anyLong());
         verify(trainingDao, never()).create(any(Training.class));
@@ -129,7 +140,7 @@ class TrainingServiceTest {
                 () -> trainingService.createTraining(traineeId, trainerId, "Session",
                         "Yoga", LocalDate.now(), 60));
 
-        assertEquals("Trainer with ID 999 not found", exception.getMessage());
+        assertEquals("Trainer not found with ID: 999", exception.getMessage());
         verify(traineeDao).findById(traineeId);
         verify(trainerDao).findById(trainerId);
         verify(trainingDao, never()).create(any(Training.class));
@@ -140,9 +151,10 @@ class TrainingServiceTest {
         // Given
         when(traineeDao.findById(1L)).thenReturn(Optional.of(testTrainee));
         when(trainerDao.findById(1L)).thenReturn(Optional.of(testTrainer));
+        when(trainingTypeService.getTrainingTypeByName("Yoga")).thenReturn(Optional.of(yogaType));
 
         Training training90min = new Training(2L, 1L, 1L, "Extended Session",
-                "Yoga", LocalDate.now(), 90);
+                yogaType, LocalDate.now(), 90);
         when(trainingDao.create(any(Training.class))).thenReturn(training90min);
 
         // When
@@ -159,9 +171,10 @@ class TrainingServiceTest {
         // Given
         when(traineeDao.findById(1L)).thenReturn(Optional.of(testTrainee));
         when(trainerDao.findById(1L)).thenReturn(Optional.of(testTrainer));
+        when(trainingTypeService.getTrainingTypeByName("Cardio")).thenReturn(Optional.of(cardioType));
 
         Training cardioTraining = new Training(3L, 1L, 1L, "Cardio Blast",
-                "Cardio", LocalDate.now(), 45);
+                cardioType, LocalDate.now(), 45);
         when(trainingDao.create(any(Training.class))).thenReturn(cardioTraining);
 
         // When
@@ -170,7 +183,7 @@ class TrainingServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals("Cardio", result.getTrainingType());
+        assertEquals("Cardio", result.getTrainingType().getTrainingTypeName());
         assertEquals("Cardio Blast", result.getTrainingName());
     }
 
@@ -207,7 +220,7 @@ class TrainingServiceTest {
     void testGetAllTrainings() {
         // Given
         Training training2 = new Training(2L, 1L, 1L, "Evening Session",
-                "Cardio", LocalDate.now().plusDays(1), 45);
+                cardioType, LocalDate.now().plusDays(1), 45);
         List<Training> trainings = Arrays.asList(testTraining, training2);
 
         when(trainingDao.findAll()).thenReturn(trainings);
@@ -242,7 +255,7 @@ class TrainingServiceTest {
         // Given
         Long traineeId = 1L;
         Training training2 = new Training(2L, traineeId, 2L, "Afternoon Yoga",
-                "Yoga", LocalDate.now().plusDays(1), 60);
+                yogaType, LocalDate.now().plusDays(1), 60);
         List<Training> traineeTrainings = Arrays.asList(testTraining, training2);
 
         when(trainingDao.findByTraineeId(traineeId)).thenReturn(traineeTrainings);
@@ -277,7 +290,7 @@ class TrainingServiceTest {
         // Given
         Long trainerId = 1L;
         Training training2 = new Training(2L, 2L, trainerId, "Group Yoga",
-                "Yoga", LocalDate.now().plusDays(2), 90);
+                yogaType, LocalDate.now().plusDays(2), 90);
         List<Training> trainerTrainings = Arrays.asList(testTraining, training2);
 
         when(trainingDao.findByTrainerId(trainerId)).thenReturn(trainerTrainings);
@@ -313,9 +326,10 @@ class TrainingServiceTest {
         LocalDate futureDate = LocalDate.now().plusDays(7);
         when(traineeDao.findById(1L)).thenReturn(Optional.of(testTrainee));
         when(trainerDao.findById(1L)).thenReturn(Optional.of(testTrainer));
+        when(trainingTypeService.getTrainingTypeByName("Yoga")).thenReturn(Optional.of(yogaType));
 
         Training futureTraining = new Training(4L, 1L, 1L, "Future Session",
-                "Yoga", futureDate, 60);
+                yogaType, futureDate, 60);
         when(trainingDao.create(any(Training.class))).thenReturn(futureTraining);
 
         // When
@@ -336,9 +350,12 @@ class TrainingServiceTest {
         String[] trainingTypes = { "Yoga", "Cardio", "Strength Training", "Pilates" };
 
         for (String type : trainingTypes) {
+            TrainingType trainingType = new TrainingType(null, type);
+            when(trainingTypeService.getTrainingTypeByName(type)).thenReturn(Optional.of(trainingType));
+
             Training training = new Training(null, 1L, 1L, type + " Session",
-                    type, LocalDate.now(), 60);
-            when(trainingDao.create(argThat(t -> t.getTrainingType().equals(type))))
+                    trainingType, LocalDate.now(), 60);
+            when(trainingDao.create(any(Training.class)))
                     .thenReturn(training);
 
             // When
@@ -347,7 +364,7 @@ class TrainingServiceTest {
 
             // Then
             assertNotNull(result);
-            assertEquals(type, result.getTrainingType());
+            assertEquals(type, result.getTrainingType().getTrainingTypeName());
         }
     }
 }

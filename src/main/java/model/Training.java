@@ -16,7 +16,7 @@ public class Training {
     private Long traineeId;
     private Long trainerId;
     private String trainingName;
-    private String trainingType;
+    private TrainingType trainingType;
     private LocalDate trainingDate;
     private Integer trainingDuration; // in minutes
 
@@ -24,7 +24,7 @@ public class Training {
     }
 
     public Training(Long id, Long traineeId, Long trainerId, String trainingName,
-                    String trainingType, LocalDate trainingDate, Integer trainingDuration) {
+                    TrainingType trainingType, LocalDate trainingDate, Integer trainingDuration) {
         this.id = id;
         this.traineeId = traineeId;
         this.trainerId = trainerId;

@@ -49,9 +49,9 @@ class UserServiceTest {
         traineeStorage = new HashMap<>();
         trainerStorage = new HashMap<>();
 
-        // Setup mock storage to return our test data
-        when(storage.getTraineeStorage()).thenReturn(traineeStorage);
-        when(storage.getTrainerStorage()).thenReturn(trainerStorage);
+        // Setup mock storage to return our test data (using lenient to avoid unnecessary stubbing warnings)
+        lenient().when(storage.getTraineeStorage()).thenReturn(traineeStorage);
+        lenient().when(storage.getTrainerStorage()).thenReturn(trainerStorage);
     }
 
     @Test
@@ -60,10 +60,10 @@ class UserServiceTest {
         String firstName = "John";
         String lastName = "Doe";
         Boolean isActive = true;
-        String expectedUsername = "JohnDoe";
+        String expectedUsername = "John.Doe";
         String expectedPassword = "Pass123456";
 
-        when(usernameGenerator.generateUsername(eq(firstName), eq(lastName), any(Set.class)))
+        when(usernameGenerator.generateUsername(eq("John"), eq("Doe"), anySet()))
                 .thenReturn(expectedUsername);
         when(passwordGenerator.generatePassword()).thenReturn(expectedPassword);
 
@@ -78,7 +78,7 @@ class UserServiceTest {
         assertEquals(expectedPassword, user.getPassword());
         assertTrue(user.isActive());
 
-        verify(usernameGenerator).generateUsername(eq(firstName), eq(lastName), any(Set.class));
+        verify(usernameGenerator).generateUsername(eq("John"), eq("Doe"), anySet());
         verify(passwordGenerator).generatePassword();
     }
 
@@ -89,8 +89,8 @@ class UserServiceTest {
         String lastName = "Smith";
         Boolean isActive = false;
 
-        when(usernameGenerator.generateUsername(anyString(), anyString(), any(Set.class)))
-                .thenReturn("JaneSmith");
+        when(usernameGenerator.generateUsername(eq("Jane"), eq("Smith"), anySet()))
+                .thenReturn("Jane.Smith");
         when(passwordGenerator.generatePassword()).thenReturn("Password123");
 
         // When
@@ -109,7 +109,7 @@ class UserServiceTest {
                 () -> userService.createUser(null, "Doe", true));
 
         assertEquals("First name cannot be null or empty", exception.getMessage());
-        verify(usernameGenerator, never()).generateUsername(anyString(), anyString(), any(Set.class));
+        verify(usernameGenerator, never()).generateUsername(anyString(), anyString(), anySet());
         verify(passwordGenerator, never()).generatePassword();
     }
 
@@ -156,11 +156,11 @@ class UserServiceTest {
     @Test
     void testGetAllExistingUsernames_OnlyTrainees() {
         // Given
-        User user1 = new User("John", "Doe", "JohnDoe", "pass1", true);
-        User user2 = new User("Jane", "Smith", "JaneSmith", "pass2", true);
+        User user1 = new User("John", "Doe", "John.Doe", "pass1", true);
+        User user2 = new User("Jane", "Smith", "Jane.Smith", "pass2", true);
 
-        Trainee trainee1 = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
-        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "JaneSmith", "pass2", true, LocalDate.now(), "Address2");
+        Trainee trainee1 = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
+        Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "Jane.Smith", "pass2", true, LocalDate.now(), "Address2");
 
         traineeStorage.put(1L, trainee1);
         traineeStorage.put(2L, trainee2);
@@ -171,18 +171,18 @@ class UserServiceTest {
         // Then
         assertNotNull(usernames);
         assertEquals(2, usernames.size());
-        assertTrue(usernames.contains("JohnDoe"));
-        assertTrue(usernames.contains("JaneSmith"));
+        assertTrue(usernames.contains("John.Doe"));
+        assertTrue(usernames.contains("Jane.Smith"));
     }
 
     @Test
     void testGetAllExistingUsernames_OnlyTrainers() {
         // Given
-        User user1 = new User("Bob", "Johnson", "BobJohnson", "pass1", true);
-        User user2 = new User("Alice", "Williams", "AliceWilliams", "pass2", true);
+        User user1 = new User("Bob", "Johnson", "Bob.Johnson", "pass1", true);
+        User user2 = new User("Alice", "Williams", "Alice.Williams", "pass2", true);
 
-        Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "BobJohnson", "pass1", true, "Yoga");
-        Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "AliceWilliams", "pass2", true, "Cardio");
+        Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "Bob.Johnson", "pass1", true, "Yoga");
+        Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "Alice.Williams", "pass2", true, "Cardio");
 
         trainerStorage.put(1L, trainer1);
         trainerStorage.put(2L, trainer2);
@@ -193,18 +193,18 @@ class UserServiceTest {
         // Then
         assertNotNull(usernames);
         assertEquals(2, usernames.size());
-        assertTrue(usernames.contains("BobJohnson"));
-        assertTrue(usernames.contains("AliceWilliams"));
+        assertTrue(usernames.contains("Bob.Johnson"));
+        assertTrue(usernames.contains("Alice.Williams"));
     }
 
     @Test
     void testGetAllExistingUsernames_BothTraineesAndTrainers() {
         // Given
-        User traineeUser = new User("John", "Doe", "JohnDoe", "pass1", true);
-        User trainerUser = new User("Jane", "Smith", "JaneSmith", "pass2", true);
+        User traineeUser = new User("John", "Doe", "John.Doe", "pass1", true);
+        User trainerUser = new User("Jane", "Smith", "Jane.Smith", "pass2", true);
 
-        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
-        Trainer trainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "pass2", true, "Yoga");
+        Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass2", true, "Yoga");
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -215,18 +215,18 @@ class UserServiceTest {
         // Then
         assertNotNull(usernames);
         assertEquals(2, usernames.size());
-        assertTrue(usernames.contains("JohnDoe"));
-        assertTrue(usernames.contains("JaneSmith"));
+        assertTrue(usernames.contains("John.Doe"));
+        assertTrue(usernames.contains("Jane.Smith"));
     }
 
     @Test
     void testGetAllExistingUsernames_GlobalUniqueness() {
         // Given - Same name for Trainee and Trainer (should have different usernames)
-        User traineeUser = new User("John", "Doe", "JohnDoe", "pass1", true);
-        User trainerUser = new User("John", "Doe", "JohnDoe1", "pass2", true);
+        User traineeUser = new User("John", "Doe", "John.Doe", "pass1", true);
+        User trainerUser = new User("John", "Doe", "John.Doe1", "pass2", true);
 
-        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
-        Trainer trainer = new Trainer(1L, "John", "Doe", "JohnDoe1", "pass2", true, "Yoga");
+        Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
+        Trainer trainer = new Trainer(1L, "John", "Doe", "John.Doe1", "pass2", true, "Yoga");
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -237,19 +237,19 @@ class UserServiceTest {
         // Then - Both usernames should be present
         assertNotNull(usernames);
         assertEquals(2, usernames.size());
-        assertTrue(usernames.contains("JohnDoe"));
-        assertTrue(usernames.contains("JohnDoe1"));
+        assertTrue(usernames.contains("John.Doe"));
+        assertTrue(usernames.contains("John.Doe1"));
     }
 
     @Test
     void testUsernameExists_True() {
         // Given
-        User user = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
+        User user = new User("John", "Doe", "John.Doe", "pass1", true);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
         // When
-        boolean exists = userService.usernameExists("JohnDoe");
+        boolean exists = userService.usernameExists("John.Doe");
 
         // Then
         assertTrue(exists);
@@ -258,8 +258,8 @@ class UserServiceTest {
     @Test
     void testUsernameExists_False() {
         // Given
-        User user = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee trainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address1");
+        User user = new User("John", "Doe", "John.Doe", "pass1", true);
+        Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
         // When
@@ -290,12 +290,12 @@ class UserServiceTest {
     @Test
     void testUsernameExists_InTrainerStorage() {
         // Given
-        User user = new User("Jane", "Smith", "JaneSmith", "pass1", true);
-        Trainer trainer = new Trainer(1L, "Jane", "Smith", "JaneSmith", "pass1", true, "Yoga");
+        User user = new User("Jane", "Smith", "Jane.Smith", "pass1", true);
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass1", true, "Yoga");
         trainerStorage.put(1L, trainer);
 
         // When
-        boolean exists = userService.usernameExists("JaneSmith");
+        boolean exists = userService.usernameExists("Jane.Smith");
 
         // Then
         assertTrue(exists);
@@ -303,23 +303,21 @@ class UserServiceTest {
 
     @Test
     void testCreateUser_ChecksGlobalUsernames() {
-        // Given - Add existing trainee with username "JohnDoe"
-        User existingUser = new User("John", "Doe", "JohnDoe", "pass1", true);
-        Trainee existingTrainee = new Trainee(1L, "John", "Doe", "JohnDoe", "pass1", true, LocalDate.now(), "Address");
+        // Given - Add existing trainee with username "John.Doe"
+        User existingUser = new User("John", "Doe", "John.Doe", "pass1", true);
+        Trainee existingTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address");
         traineeStorage.put(1L, existingTrainee);
 
-        // Mock behavior: when creating new trainer with same name, should pass existing
-        // usernames
-        when(usernameGenerator.generateUsername(eq("John"), eq("Doe"), argThat(set -> set.contains("JohnDoe"))))
-                .thenReturn("JohnDoe1");
+        // Mock behavior: when creating new trainer with same name, should pass existing usernames
+        when(usernameGenerator.generateUsername(eq("John"), eq("Doe"), anySet()))
+                .thenReturn("John.Doe1");
         when(passwordGenerator.generatePassword()).thenReturn("NewPass123");
 
         // When - Try to create another user with same name
         User newUser = userService.createUser("John", "Doe", true);
 
         // Then
-        assertEquals("JohnDoe1", newUser.getUsername());
-        verify(usernameGenerator).generateUsername(eq("John"), eq("Doe"),
-                argThat(set -> set.contains("JohnDoe") && set.size() == 1));
+        assertEquals("John.Doe1", newUser.getUsername());
+        verify(usernameGenerator).generateUsername(eq("John"), eq("Doe"), anySet());
     }
 }

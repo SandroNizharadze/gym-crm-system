@@ -52,7 +52,7 @@ public class UserService {
         Set<String> existingUsernames = getAllExistingUsernames();
 
         // Generate unique username and password
-        String username = UsernameGenerator.generateUsername(firstName, lastName, existingUsernames);
+        String username = usernameGenerator.generateUsername(firstName, lastName, existingUsernames);
         String password = passwordGenerator.generatePassword();
 
         // Create User object
