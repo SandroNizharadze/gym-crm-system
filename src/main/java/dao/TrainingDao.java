@@ -2,6 +2,7 @@ package dao;
 
 import model.Training;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,5 +40,37 @@ public interface TrainingDao {
      * @return list of trainings for the given trainer
      */
     List<Training> findByTrainerId(Long trainerId);
+
+    /**
+     * Get trainee trainings list with filtering criteria - Requirement 14
+     * @param traineeUsername the trainee's username
+     * @param fromDate start date (optional)
+     * @param toDate end date (optional)
+     * @param trainerName trainer name (optional)
+     * @param trainingTypeName training type name (optional)
+     * @return filtered list of trainings
+     */
+    List<Training> findTraineeTrainingsWithCriteria(
+            String traineeUsername,
+            LocalDate fromDate,
+            LocalDate toDate,
+            String trainerName,
+            String trainingTypeName
+    );
+
+    /**
+     * Get trainer trainings list with filtering criteria - Requirement 15
+     * @param trainerUsername the trainer's username
+     * @param fromDate start date (optional)
+     * @param toDate end date (optional)
+     * @param traineeName trainee name (optional)
+     * @return filtered list of trainings
+     */
+    List<Training> findTrainerTrainingsWithCriteria(
+            String trainerUsername,
+            LocalDate fromDate,
+            LocalDate toDate,
+            String traineeName
+    );
 
 }

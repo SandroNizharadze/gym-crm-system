@@ -14,7 +14,8 @@ import org.springframework.context.annotation.PropertySource;
         "dao",
         "service",
         "util",
-        "facade"
+        "facade",
+        "config"
 })
 @PropertySource("classpath:application.properties")
 @Import(HibernateConfig.class)
@@ -22,7 +23,7 @@ public class AppConfig {
 
     // All beans are configured via annotations
     // Component scanning will automatically detect:
-    // - @Component (Storage, Utilities)
+    // - @Component (Storage, Utilities, DataInitializer)
     // - @Repository (DAOs)
     // - @Service (Services)
     //

@@ -1,6 +1,7 @@
 package dao;
 
 import model.Trainee;
+import model.Trainer;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,13 @@ public interface TraineeDao {
      * @return the updated trainee
      */
     Trainee update(Trainee trainee);
+
+    /**
+     * Delete a trainee by username (hard delete with cascade) - Requirement 13
+     * @param username the trainee username
+     * @return true if deleted, false if not found
+     */
+    boolean deleteByUsername(String username);
 
     /**
      * Delete a trainee by ID
@@ -46,4 +54,18 @@ public interface TraineeDao {
      * @return list of all trainees
      */
     List<Trainee> findAll();
+
+    /**
+     * Get trainers not assigned to a trainee - Requirement 17
+     * @param username the trainee's username
+     * @return list of unassigned trainers
+     */
+    List<Trainer> findUnassignedTrainers(String username);
+
+    /**
+     * Update trainee's trainer list - Requirement 18
+     * @param traineeUsername the trainee's username
+     * @param trainerUsernames list of trainer usernames to assign
+     */
+    void updateTrainersList(String traineeUsername, List<String> trainerUsernames);
 }

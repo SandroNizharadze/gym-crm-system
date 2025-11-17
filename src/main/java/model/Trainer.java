@@ -59,4 +59,15 @@ public class Trainer extends User {
         trainings.remove(training);
         training.setTrainer(null);
     }
+
+    // Temporary backward compatibility method (will be removed in Step 4)
+    @Transient
+    @Deprecated
+    public void setSpecialization(String specializationName) {
+        if (specializationName != null) {
+            TrainingType type = new TrainingType();
+            type.setTrainingTypeName(specializationName);
+            this.specialization = type;
+        }
+    }
 }
