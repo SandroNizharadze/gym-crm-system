@@ -2,6 +2,7 @@ package service;
 
 import dao.TrainerDao;
 import model.Trainer;
+import model.TrainingType;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ public class TrainerService {
 
     private TrainerDao trainerDao;
     private UserService userService;
+    private TrainingTypeService trainingTypeService;
 
     @Autowired
     public void setTrainerDao(TrainerDao trainerDao) {
@@ -31,25 +33,37 @@ public class TrainerService {
         this.userService = userService;
     }
 
+    @Autowired
+    public void setTrainingTypeService(TrainingTypeService trainingTypeService) {
+        this.trainingTypeService = trainingTypeService;
+    }
+
     /**
      * Create a new trainer profile
      * 
-     * @param firstName      first name
-     * @param lastName       last name
-     * @param specialization specialization
-     * @param isActive       active status
+     * @param firstName          first name
+     * @param lastName           last name
+     * @param specializationName specialization name
+     * @param isActive           active status
      * @return the created Trainer with credentials
      */
-    public Trainer createTrainer(String firstName, String lastName, String specialization, Boolean isActive) {
+    public Trainer createTrainer(String firstName, String lastName, String specializationName, Boolean isActive) {
         logger.info("Creating trainer profile for: {} {}", firstName, lastName);
 
         // Validate inputs
-        validateTrainerInputs(firstName, lastName, specialization);
+        validateTrainerInputs(firstName, lastName, specializationName);
+
+        // Get or create training type
+        TrainingType specialization = trainingTypeService.getTrainingTypeByName(specializationName)
+                .orElseGet(() -> {
+                    logger.warn("Training type '{}' not found, creating new one", specializationName);
+                    return trainingTypeService.createTrainingType(specializationName);
+                });
 
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
-        // Create Trainer object (now extends User)
+        // Create Trainer object
         Trainer trainer = new Trainer();
         trainer.setFirstName(user.getFirstName());
         trainer.setLastName(user.getLastName());
@@ -69,19 +83,19 @@ public class TrainerService {
     /**
      * Update an existing trainer profile
      * 
-     * @param id             trainer ID
-     * @param firstName      first name
-     * @param lastName       last name
-     * @param specialization specialization
-     * @param isActive       active status
+     * @param id                 trainer ID
+     * @param firstName          first name
+     * @param lastName           last name
+     * @param specializationName specialization name
+     * @param isActive           active status
      * @return updated Trainer
      */
     public Trainer updateTrainer(Long id, String firstName, String lastName,
-            String specialization, Boolean isActive) {
+            String specializationName, Boolean isActive) {
         logger.info("Updating trainer with ID: {}", id);
 
         // Validate inputs
-        validateTrainerInputs(firstName, lastName, specialization);
+        validateTrainerInputs(firstName, lastName, specializationName);
 
         // Find existing trainer
         Optional<Trainer> existingTrainerOpt = trainerDao.findById(id);
@@ -92,7 +106,14 @@ public class TrainerService {
 
         Trainer trainer = existingTrainerOpt.get();
 
-        // Update fields (Trainer now extends User)
+        // Get or create training type
+        TrainingType specialization = trainingTypeService.getTrainingTypeByName(specializationName)
+                .orElseGet(() -> {
+                    logger.warn("Training type '{}' not found, creating new one", specializationName);
+                    return trainingTypeService.createTrainingType(specializationName);
+                });
+
+        // Update fields
         trainer.setFirstName(firstName);
         trainer.setLastName(lastName);
         trainer.setActive(isActive);
@@ -102,6 +123,52 @@ public class TrainerService {
         Trainer updatedTrainer = trainerDao.update(trainer);
 
         logger.info("Trainer with ID: {} updated successfully", id);
+        return updatedTrainer;
+    }
+
+    /**
+     * Update trainer profile by username
+     * 
+     * @param username           trainer's username
+     * @param firstName          first name
+     * @param lastName           last name
+     * @param specializationName specialization name
+     * @param isActive           active status
+     * @return updated Trainer
+     */
+    public Trainer updateTrainerByUsername(String username, String firstName, String lastName,
+            String specializationName, Boolean isActive) {
+        logger.info("Updating trainer with username: {}", username);
+
+        // Validate inputs
+        validateTrainerInputs(firstName, lastName, specializationName);
+
+        // Find existing trainer
+        Optional<Trainer> existingTrainerOpt = trainerDao.findByUsername(username);
+        if (existingTrainerOpt.isEmpty()) {
+            logger.error("Trainer with username: {} not found for update", username);
+            throw new IllegalArgumentException("Trainer not found with username: " + username);
+        }
+
+        Trainer trainer = existingTrainerOpt.get();
+
+        // Get or create training type
+        TrainingType specialization = trainingTypeService.getTrainingTypeByName(specializationName)
+                .orElseGet(() -> {
+                    logger.warn("Training type '{}' not found, creating new one", specializationName);
+                    return trainingTypeService.createTrainingType(specializationName);
+                });
+
+        // Update fields
+        trainer.setFirstName(firstName);
+        trainer.setLastName(lastName);
+        trainer.setActive(isActive);
+        trainer.setSpecialization(specialization);
+
+        // Save updated trainer
+        Trainer updatedTrainer = trainerDao.update(trainer);
+
+        logger.info("Trainer with username: {} updated successfully", username);
         return updatedTrainer;
     }
 
@@ -123,6 +190,111 @@ public class TrainerService {
         }
 
         return deleted;
+    }
+
+    /**
+     * Activate trainer profile
+     * 
+     * @param username trainer's username
+     * @return updated Trainer
+     */
+    public Trainer activateTrainer(String username) {
+        logger.info("Activating trainer: {}", username);
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            logger.error("Trainer with username: {} not found", username);
+            throw new IllegalArgumentException("Trainer not found: " + username);
+        }
+
+        Trainer trainer = trainerOpt.get();
+        trainer.setActive(true);
+
+        Trainer updated = trainerDao.update(trainer);
+        logger.info("Trainer {} activated successfully", username);
+        return updated;
+    }
+
+    /**
+     * Deactivate trainer profile
+     * 
+     * @param username trainer's username
+     * @return updated Trainer
+     */
+    public Trainer deactivateTrainer(String username) {
+        logger.info("Deactivating trainer: {}", username);
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            logger.error("Trainer with username: {} not found", username);
+            throw new IllegalArgumentException("Trainer not found: " + username);
+        }
+
+        Trainer trainer = trainerOpt.get();
+        trainer.setActive(false);
+
+        Trainer updated = trainerDao.update(trainer);
+        logger.info("Trainer {} deactivated successfully", username);
+        return updated;
+    }
+
+    /**
+     * Change trainer password
+     * 
+     * @param username    trainer's username
+     * @param oldPassword old password
+     * @param newPassword new password
+     * @return true if password changed successfully
+     */
+    public boolean changePassword(String username, String oldPassword, String newPassword) {
+        logger.info("Changing password for trainer: {}", username);
+
+        // Authenticate
+        if (!authenticateTrainer(username, oldPassword)) {
+            logger.error("Authentication failed for trainer: {}", username);
+            throw new IllegalArgumentException("Invalid credentials");
+        }
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            logger.error("Trainer with username: {} not found", username);
+            return false;
+        }
+
+        Trainer trainer = trainerOpt.get();
+        trainer.setPassword(newPassword);
+        trainerDao.update(trainer);
+
+        logger.info("Password changed successfully for trainer: {}", username);
+        return true;
+    }
+
+    /**
+     * Authenticate trainer (username and password matching)
+     * 
+     * @param username trainer's username
+     * @param password trainer's password
+     * @return true if authenticated, false otherwise
+     */
+    public boolean authenticateTrainer(String username, String password) {
+        logger.debug("Authenticating trainer: {}", username);
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            logger.warn("Trainer not found for authentication: {}", username);
+            return false;
+        }
+
+        Trainer trainer = trainerOpt.get();
+        boolean authenticated = password != null && password.equals(trainer.getPassword());
+
+        if (authenticated) {
+            logger.debug("Trainer authenticated successfully: {}", username);
+        } else {
+            logger.warn("Authentication failed for trainer: {}", username);
+        }
+
+        return authenticated;
     }
 
     /**

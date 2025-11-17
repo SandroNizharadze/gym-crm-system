@@ -3,6 +3,8 @@ package service;
 import dao.TraineeDao;
 import dao.TrainerDao;
 import dao.TrainingDao;
+import model.Trainee;
+import model.Trainer;
 import model.Training;
 import model.TrainingType;
 import org.slf4j.Logger;
@@ -45,14 +47,15 @@ public class TrainingService {
     }
 
     /**
-     * Validates the input parameters for creating a training session.
-     * @param traineeId Trainee ID
-     * @param trainerId Trainer ID
-     * @param trainingName Training Name
-     * @param trainingType Training Type
-     * @param trainingDate Training Date
+     * Create training session
+     *
+     * @param traineeId        Trainee ID
+     * @param trainerId        Trainer ID
+     * @param trainingName     Training Name
+     * @param trainingTypeName Training Type Name
+     * @param trainingDate     Training Date
      * @param trainingDuration Training Duration in minutes
-     * @return void
+     * @return created Training
      */
     public Training createTraining(Long traineeId, Long trainerId, String trainingName,
                                    String trainingTypeName, LocalDate trainingDate, Integer trainingDuration) {
@@ -61,14 +64,16 @@ public class TrainingService {
 
         validateTrainingInput(traineeId, trainerId, trainingName, trainingTypeName, trainingDate, trainingDuration);
 
-        // Verify trainee exists
-        if(traineeDao.findById(traineeId).isEmpty()) {
+        // Get trainee
+        Optional<Trainee> traineeOpt = traineeDao.findById(traineeId);
+        if (traineeOpt.isEmpty()) {
             logger.error("Trainee with ID: {} was not found", traineeId);
             throw new IllegalArgumentException("Trainee not found with ID: " + traineeId);
         }
 
-        // Verify trainer exists
-        if (trainerDao.findById(trainerId).isEmpty()) {
+        // Get trainer
+        Optional<Trainer> trainerOpt = trainerDao.findById(trainerId);
+        if (trainerOpt.isEmpty()) {
             logger.error("Trainer with ID: {} was not found", trainerId);
             throw new IllegalArgumentException("Trainer not found with ID: " + trainerId);
         }
@@ -78,7 +83,7 @@ public class TrainingService {
                 .orElseGet(() -> trainingTypeService.createTrainingType(trainingTypeName));
 
         // Create Training object
-        Training training = new Training(null, traineeId, trainerId, trainingName,
+        Training training = new Training(traineeOpt.get(), trainerOpt.get(), trainingName,
                 trainingType, trainingDate, trainingDuration);
 
         // Save training
@@ -89,12 +94,47 @@ public class TrainingService {
     }
 
     /**
+     * Get trainee trainings list with criteria
+     *
+     * @param traineeUsername  trainee's username
+     * @param fromDate         start date (optional)
+     * @param toDate           end date (optional)
+     * @param trainerName      trainer name (optional)
+     * @param trainingTypeName training type name (optional)
+     * @return filtered list of trainings
+     */
+    public List<Training> getTraineeTrainings(String traineeUsername, LocalDate fromDate, LocalDate toDate,
+                                               String trainerName, String trainingTypeName) {
+        logger.info("Getting trainings for trainee: {} with filters", traineeUsername);
+
+        return trainingDao.findTraineeTrainingsWithCriteria(
+                traineeUsername, fromDate, toDate, trainerName, trainingTypeName);
+    }
+
+    /**
+     * Get trainer trainings list with criteria
+     *
+     * @param trainerUsername trainer's username
+     * @param fromDate        start date (optional)
+     * @param toDate          end date (optional)
+     * @param traineeName     trainee name (optional)
+     * @return filtered list of trainings
+     */
+    public List<Training> getTrainerTrainings(String trainerUsername, LocalDate fromDate, LocalDate toDate,
+                                               String traineeName) {
+        logger.info("Getting trainings for trainer: {} with filters", trainerUsername);
+
+        return trainingDao.findTrainerTrainingsWithCriteria(
+                trainerUsername, fromDate, toDate, traineeName);
+    }
+
+    /**
      * Get training by ID
      * @param trainingId training ID
      * @return Optional containing Training if found
      */
     public Optional<Training> getTrainingById(Long trainingId) {
-        logger.info("Retrieving training session with ID: {}", trainingId);
+        logger.debug("Retrieving training session with ID: {}", trainingId);
         return trainingDao.findById(trainingId);
     }
 
@@ -144,9 +184,9 @@ public class TrainingService {
             logger.error("Training type name must not be null or blank");
             throw new IllegalArgumentException("Training type name must not be null or blank");
         }
-        if (trainingDate == null || trainingDate.isBefore(LocalDate.now())) {
-            logger.error("Training date must not be null or in the past");
-            throw new IllegalArgumentException("Training date must not be null or in the past");
+        if (trainingDate == null) {
+            logger.error("Training date must not be null");
+            throw new IllegalArgumentException("Training date must not be null");
         }
         if (trainingDuration == null || trainingDuration <= 0) {
             logger.error("Training duration must be a positive integer");

@@ -4,6 +4,7 @@ import dao.TraineeDao;
 import lombok.Getter;
 import lombok.Setter;
 import model.Trainee;
+import model.Trainer;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,8 +38,18 @@ public class TraineeService {
         this.userService = userService;
     }
 
+    /**
+     * Create a new trainee profile
+     * 
+     * @param firstName   first name
+     * @param lastName    last name
+     * @param dateOfBirth date of birth (optional)
+     * @param address     address (optional)
+     * @param isActive    active status
+     * @return created Trainee with credentials
+     */
     public Trainee createTrainee(String firstName, String lastName, LocalDate dateOfBirth,
-            String address, Boolean isActive) {
+                                  String address, Boolean isActive) {
         logger.info("Creating trainee profile for: {} {}", firstName, lastName);
 
         // Validate inputs
@@ -47,7 +58,7 @@ public class TraineeService {
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
-        // Create Trainee object (now extends User)
+        // Create Trainee object
         Trainee trainee = new Trainee();
         trainee.setFirstName(user.getFirstName());
         trainee.setLastName(user.getLastName());
@@ -76,7 +87,7 @@ public class TraineeService {
      * @return updated trainee
      */
     public Trainee updateTrainee(Long id, String firstName, String lastName, LocalDate dateOfBirth,
-            String address, Boolean isActive) {
+                                  String address, Boolean isActive) {
         // validate input
         validateTraineeInputs(firstName, lastName);
 
@@ -89,7 +100,7 @@ public class TraineeService {
 
         Trainee trainee = existingTrainee.get();
 
-        // Update User fields (Trainee now extends User)
+        // Update User fields
         trainee.setFirstName(firstName);
         trainee.setLastName(lastName);
         trainee.setActive(isActive);
@@ -102,6 +113,47 @@ public class TraineeService {
         Trainee updatedTrainee = traineeDao.update(trainee);
 
         logger.info("Trainee profile updated successfully: {}", id);
+        return updatedTrainee;
+    }
+
+    /**
+     * Update trainee profile by username
+     * 
+     * @param username    trainee's username
+     * @param firstName   first name
+     * @param lastName    last name
+     * @param dateOfBirth date of birth
+     * @param address     address
+     * @param isActive    active status
+     * @return updated Trainee
+     */
+    public Trainee updateTraineeByUsername(String username, String firstName, String lastName,
+                                           LocalDate dateOfBirth, String address, Boolean isActive) {
+        logger.info("Updating trainee with username: {}", username);
+
+        // Validate inputs
+        validateTraineeInputs(firstName, lastName);
+
+        // Find existing trainee
+        Optional<Trainee> existingTrainee = traineeDao.findByUsername(username);
+        if (existingTrainee.isEmpty()) {
+            logger.error("Trainee not found with username: {}", username);
+            throw new IllegalArgumentException("Trainee not found with username: " + username);
+        }
+
+        Trainee trainee = existingTrainee.get();
+
+        // Update fields
+        trainee.setFirstName(firstName);
+        trainee.setLastName(lastName);
+        trainee.setActive(isActive);
+        trainee.setDateOfBirth(dateOfBirth);
+        trainee.setAddress(address);
+
+        // Save
+        Trainee updatedTrainee = traineeDao.update(trainee);
+
+        logger.info("Trainee profile updated successfully: {}", username);
         return updatedTrainee;
     }
 
@@ -126,13 +178,161 @@ public class TraineeService {
     }
 
     /**
+     * Delete trainee profile by username (hard delete with cascade)
+     * 
+     * @param username trainee's username
+     * @return true if deleted, false if not found
+     */
+    public boolean deleteTraineeByUsername(String username) {
+        logger.info("Deleting trainee profile with username: {}", username);
+
+        boolean deleted = traineeDao.deleteByUsername(username);
+
+        if (deleted) {
+            logger.info("Trainee profile and associated trainings deleted successfully: {}", username);
+        } else {
+            logger.warn("Trainee profile not found for deletion: {}", username);
+        }
+
+        return deleted;
+    }
+
+    /**
+     * Activate trainee profile
+     * 
+     * @param username trainee's username
+     * @return updated Trainee
+     */
+    public Trainee activateTrainee(String username) {
+        logger.info("Activating trainee: {}", username);
+
+        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
+        if (traineeOpt.isEmpty()) {
+            logger.error("Trainee with username: {} not found", username);
+            throw new IllegalArgumentException("Trainee not found: " + username);
+        }
+
+        Trainee trainee = traineeOpt.get();
+        trainee.setActive(true);
+
+        Trainee updated = traineeDao.update(trainee);
+        logger.info("Trainee {} activated successfully", username);
+        return updated;
+    }
+
+    /**
+     * Deactivate trainee profile
+     * 
+     * @param username trainee's username
+     * @return updated Trainee
+     */
+    public Trainee deactivateTrainee(String username) {
+        logger.info("Deactivating trainee: {}", username);
+
+        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
+        if (traineeOpt.isEmpty()) {
+            logger.error("Trainee with username: {} not found", username);
+            throw new IllegalArgumentException("Trainee not found: " + username);
+        }
+
+        Trainee trainee = traineeOpt.get();
+        trainee.setActive(false);
+
+        Trainee updated = traineeDao.update(trainee);
+        logger.info("Trainee {} deactivated successfully", username);
+        return updated;
+    }
+
+    /**
+     * Change trainee password
+     * 
+     * @param username    trainee's username
+     * @param oldPassword old password
+     * @param newPassword new password
+     * @return true if password changed successfully
+     */
+    public boolean changePassword(String username, String oldPassword, String newPassword) {
+        logger.info("Changing password for trainee: {}", username);
+
+        // Authenticate
+        if (!authenticateTrainee(username, oldPassword)) {
+            logger.error("Authentication failed for trainee: {}", username);
+            throw new IllegalArgumentException("Invalid credentials");
+        }
+
+        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
+        if (traineeOpt.isEmpty()) {
+            logger.error("Trainee with username: {} not found", username);
+            return false;
+        }
+
+        Trainee trainee = traineeOpt.get();
+        trainee.setPassword(newPassword);
+        traineeDao.update(trainee);
+
+        logger.info("Password changed successfully for trainee: {}", username);
+        return true;
+    }
+
+    /**
+     * Authenticate trainee (username and password matching)
+     * 
+     * @param username trainee's username
+     * @param password trainee's password
+     * @return true if authenticated, false otherwise
+     */
+    public boolean authenticateTrainee(String username, String password) {
+        logger.debug("Authenticating trainee: {}", username);
+
+        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
+        if (traineeOpt.isEmpty()) {
+            logger.warn("Trainee not found for authentication: {}", username);
+            return false;
+        }
+
+        Trainee trainee = traineeOpt.get();
+        boolean authenticated = password != null && password.equals(trainee.getPassword());
+
+        if (authenticated) {
+            logger.debug("Trainee authenticated successfully: {}", username);
+        } else {
+            logger.warn("Authentication failed for trainee: {}", username);
+        }
+
+        return authenticated;
+    }
+
+    /**
+     * Get trainers not assigned to trainee
+     * 
+     * @param traineeUsername trainee's username
+     * @return list of unassigned trainers
+     */
+    public List<Trainer> getUnassignedTrainers(String traineeUsername) {
+        logger.info("Getting unassigned trainers for trainee: {}", traineeUsername);
+        return traineeDao.findUnassignedTrainers(traineeUsername);
+    }
+
+    /**
+     * Update trainee's trainers list
+     * 
+     * @param traineeUsername  trainee's username
+     * @param trainerUsernames list of trainer usernames to assign
+     */
+    public void updateTrainersList(String traineeUsername, List<String> trainerUsernames) {
+        logger.info("Updating trainers list for trainee: {}", traineeUsername);
+        traineeDao.updateTrainersList(traineeUsername, trainerUsernames);
+        logger.info("Trainers list updated successfully for trainee: {}", traineeUsername);
+    }
+
+    /**
      * Get a trainee profile by ID
      * 
      * @param id trainee ID
      * @return Optional containing the trainee if found
      */
     public Optional<Trainee> getTraineeById(Long id) {
-        logger.info("Retrieving trainee profile with ID: {}", id);
+        logger.debug("Retrieving trainee profile with ID: {}", id);
         return traineeDao.findById(id);
     }
 
@@ -143,7 +343,7 @@ public class TraineeService {
      * @return Optional containing the trainee if found
      */
     public Optional<Trainee> getTraineeByUsername(String username) {
-        logger.info("Retrieving trainee profile with username: {}", username);
+        logger.debug("Retrieving trainee profile with username: {}", username);
         return traineeDao.findByUsername(username);
     }
 
@@ -153,7 +353,7 @@ public class TraineeService {
      * @return list of all trainees
      */
     public List<Trainee> getAllTrainees() {
-        logger.info("Retrieving all trainee profiles");
+        logger.debug("Retrieving all trainee profiles");
         return traineeDao.findAll();
     }
 
