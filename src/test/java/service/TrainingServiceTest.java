@@ -57,16 +57,17 @@ class TrainingServiceTest {
         User traineeUser = new User("John", "Doe", "John.Doe", "Pass123", true);
         User trainerUser = new User("Jane", "Smith", "Jane.Smith", "Pass456", true);
 
-        testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "Pass123", true, 
-                                  LocalDate.of(1990, 5, 15), "123 Main St");
-        testTrainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "Pass456", true, "Yoga");
+        testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "Pass123", true,
+                LocalDate.of(1990, 5, 15), "123 Main St");
+        yogaType = new TrainingType(1L, "Yoga");
+        testTrainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "Pass456", true, yogaType);
 
         // Setup training types
-        yogaType = new TrainingType(1L, "Yoga");
         cardioType = new TrainingType(2L, "Cardio");
 
-        testTraining = new Training(1L, 1L, 1L, "Morning Session",
+        testTraining = new Training(testTrainee, testTrainer, "Morning Session",
                 yogaType, LocalDate.now(), 60);
+        testTraining.setId(1L);
     }
 
     @Test
@@ -81,7 +82,7 @@ class TrainingServiceTest {
 
         when(traineeDao.findById(traineeId)).thenReturn(Optional.of(testTrainee));
         when(trainerDao.findById(trainerId)).thenReturn(Optional.of(testTrainer));
-        when(trainingTypeService.getTrainingTypeByName("Yoga")).thenReturn(Optional.of(yogaType));
+        when(trainingTypeService.getTrainingTypeByName(trainingType)).thenReturn(Optional.of(yogaType));
         when(trainingDao.create(any(Training.class))).thenReturn(testTraining);
 
         // When
@@ -366,5 +367,89 @@ class TrainingServiceTest {
             assertNotNull(result);
             assertEquals(type, result.getTrainingType().getTrainingTypeName());
         }
+    }
+
+    @Test
+    void testGetTraineeTrainings_WithAllFilters() {
+        // Given
+        String traineeUsername = "John.Doe";
+        LocalDate fromDate = LocalDate.of(2024, 1, 1);
+        LocalDate toDate = LocalDate.of(2024, 12, 31);
+        String trainerName = "Jane";
+        String trainingTypeName = "Yoga";
+
+        List<Training> expectedTrainings = Arrays.asList(testTraining);
+        when(trainingDao.findTraineeTrainingsWithCriteria(traineeUsername, fromDate, toDate,
+                trainerName, trainingTypeName)).thenReturn(expectedTrainings);
+
+        // When
+        List<Training> result = trainingService.getTraineeTrainings(traineeUsername, fromDate,
+                toDate, trainerName, trainingTypeName);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(trainingDao).findTraineeTrainingsWithCriteria(traineeUsername, fromDate, toDate,
+                trainerName, trainingTypeName);
+    }
+
+    @Test
+    void testGetTraineeTrainings_WithNoFilters() {
+        // Given
+        String traineeUsername = "John.Doe";
+        List<Training> expectedTrainings = Arrays.asList(testTraining);
+        when(trainingDao.findTraineeTrainingsWithCriteria(traineeUsername, null, null,
+                null, null)).thenReturn(expectedTrainings);
+
+        // When
+        List<Training> result = trainingService.getTraineeTrainings(traineeUsername, null,
+                null, null, null);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(trainingDao).findTraineeTrainingsWithCriteria(traineeUsername, null, null,
+                null, null);
+    }
+
+    @Test
+    void testGetTrainerTrainings_WithAllFilters() {
+        // Given
+        String trainerUsername = "Jane.Doe";
+        LocalDate fromDate = LocalDate.of(2024, 1, 1);
+        LocalDate toDate = LocalDate.of(2024, 12, 31);
+        String traineeName = "John";
+
+        List<Training> expectedTrainings = Arrays.asList(testTraining);
+        when(trainingDao.findTrainerTrainingsWithCriteria(trainerUsername, fromDate, toDate,
+                traineeName)).thenReturn(expectedTrainings);
+
+        // When
+        List<Training> result = trainingService.getTrainerTrainings(trainerUsername, fromDate,
+                toDate, traineeName);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(trainingDao).findTrainerTrainingsWithCriteria(trainerUsername, fromDate, toDate,
+                traineeName);
+    }
+
+    @Test
+    void testGetTrainerTrainings_WithNoFilters() {
+        // Given
+        String trainerUsername = "Jane.Doe";
+        List<Training> expectedTrainings = Arrays.asList(testTraining);
+        when(trainingDao.findTrainerTrainingsWithCriteria(trainerUsername, null, null,
+                null)).thenReturn(expectedTrainings);
+
+        // When
+        List<Training> result = trainingService.getTrainerTrainings(trainerUsername, null,
+                null, null);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(trainingDao).findTrainerTrainingsWithCriteria(trainerUsername, null, null, null);
     }
 }
