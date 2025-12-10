@@ -2,6 +2,7 @@ package config;
 
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.PropertySource;
 
 /**
@@ -16,6 +17,7 @@ import org.springframework.context.annotation.PropertySource;
         "facade"
 })
 @PropertySource("classpath:application.properties")
+@Import(HibernateConfig.class)
 public class AppConfig {
 
     // All beans are configured via annotations
@@ -23,4 +25,6 @@ public class AppConfig {
     // - @Component (Storage, Utilities)
     // - @Repository (DAOs)
     // - @Service (Services)
+    //
+    // Hibernate configuration imported from HibernateConfig
 }
