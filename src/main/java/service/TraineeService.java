@@ -158,6 +158,26 @@ public class TraineeService {
     }
 
     /**
+     * Authenticate trainee by username and password
+     *
+     * @param username trainee username
+     * @param password trainee password
+     * @return true if authentication successful, false otherwise
+     */
+    public boolean authenticateTrainee(String username, String password) {
+        logger.debug("Authenticating trainee: {}", username);
+
+        Optional<Trainee> trainee = traineeDao.findByUsername(username);
+        if (trainee.isPresent() && trainee.get().getPassword().equals(password)) {
+            logger.info("Trainee authenticated successfully: {}", username);
+            return true;
+        }
+
+        logger.warn("Trainee authentication failed for: {}", username);
+        return false;
+    }
+
+    /**
      * Validate trainee input fields
      */
     private void validateTraineeInputs(String firstName, String lastName) {

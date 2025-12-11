@@ -158,6 +158,26 @@ public class TrainerService {
     }
 
     /**
+     * Authenticate trainer by username and password
+     *
+     * @param username trainer username
+     * @param password trainer password
+     * @return true if authentication successful, false otherwise
+     */
+    public boolean authenticateTrainer(String username, String password) {
+        logger.debug("Authenticating trainer: {}", username);
+
+        Optional<Trainer> trainer = trainerDao.findByUsername(username);
+        if (trainer.isPresent() && trainer.get().getPassword().equals(password)) {
+            logger.info("Trainer authenticated successfully: {}", username);
+            return true;
+        }
+
+        logger.warn("Trainer authentication failed for: {}", username);
+        return false;
+    }
+
+    /**
      * Validate trainer inputs
      */
     private void validateTrainerInputs(String firstName, String lastName, String specialization) {

@@ -1,9 +1,10 @@
 import config.AppConfig;
 import facade.GymFacade;
-import lombok.extern.slf4j.Slf4j;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -13,8 +14,9 @@ import java.util.List;
 /**
  * Main application class to demonstrate Gym CRM functionality
  */
-@Slf4j
 public class GymCrmApplication {
+
+    private static final Logger log = LoggerFactory.getLogger(GymCrmApplication.class);
 
     public static void main(String[] args) {
         log.info("Starting Gym CRM Application...");
