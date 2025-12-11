@@ -8,7 +8,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Service class for managing Trainer operations
@@ -175,6 +178,85 @@ public class TrainerService {
 
         logger.warn("Trainer authentication failed for: {}", username);
         return false;
+    }
+
+    /**
+     * Change trainer password
+     *
+     * @param username    trainer username
+     * @param oldPassword current password
+     * @param newPassword new password
+     * @return true if password changed successfully, false otherwise
+     */
+    public boolean changePassword(String username, String oldPassword, String newPassword) {
+        logger.info("Attempting to change password for trainer: {}", username);
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            logger.debug("Trainer not found: {}", username);
+            return false;
+        }
+
+        Trainer trainer = trainerOpt.get();
+        if (!trainer.getPassword().equals(oldPassword)) {
+            logger.warn("Old password does not match for trainer: {}", username);
+            return false;
+        }
+
+        trainer.setPassword(newPassword);
+        trainerDao.update(trainer);
+        logger.info("Password changed successfully for trainer: {}", username);
+        return true;
+    }
+
+    /**
+     * Activate or deactivate trainer profile
+     *
+     * @param username trainer username
+     * @param isActive new active status
+     */
+    public void setActiveStatus(String username, Boolean isActive) {
+        logger.info("Setting active status for trainer: {} to {}", username, isActive);
+
+        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
+        if (trainerOpt.isEmpty()) {
+            throw new IllegalArgumentException("Trainer not found: " + username);
+        }
+
+        Trainer trainer = trainerOpt.get();
+        trainer.setActive(isActive);
+        trainerDao.update(trainer);
+        logger.info("Active status updated for trainer: {}", username);
+    }
+
+    /**
+     * Get active trainers not assigned to the given trainee
+     *
+     * @param traineeUsername trainee's username
+     * @return list of trainers not assigned to the trainee
+     */
+    public List<Trainer> getNotAssignedTrainers(String traineeUsername) {
+        logger.info("Getting trainers not assigned to trainee: {}", traineeUsername);
+
+        // For now, return all active trainers (simplified implementation)
+        // In a real scenario, this would query the many-to-many relationship
+        return trainerDao.findAll().stream()
+                .filter(Trainer::isActive)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get trainers assigned to a trainee
+     *
+     * @param traineeUsername trainee's username
+     * @return list of assigned trainers
+     */
+    public List<Trainer> getTrainersForTrainee(String traineeUsername) {
+        logger.info("Getting trainers for trainee: {}", traineeUsername);
+
+        // Simplified implementation - returns empty list
+        // In a real scenario, this would query the many-to-many relationship
+        return Collections.emptyList();
     }
 
     /**

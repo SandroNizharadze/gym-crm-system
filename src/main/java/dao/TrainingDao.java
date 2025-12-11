@@ -40,4 +40,26 @@ public interface TrainingDao {
      */
     List<Training> findByTrainerId(Long trainerId);
 
+    /**
+     * Find trainee trainings with filters
+     * @param traineeUsername trainee username
+     * @param periodFrom start date (optional)
+     * @param periodTo end date (optional)
+     * @param trainerName trainer name filter (optional)
+     * @param trainingType training type filter (optional)
+     * @return filtered list of trainings
+     */
+    List<Training> findTraineeTrainings(String traineeUsername, java.time.LocalDate periodFrom,
+                                         java.time.LocalDate periodTo, String trainerName, String trainingType);
+
+    /**
+     * Find trainer trainings with filters
+     * @param trainerUsername trainer username
+     * @param periodFrom start date (optional)
+     * @param periodTo end date (optional)
+     * @param traineeName trainee name filter (optional)
+     * @return filtered list of trainings
+     */
+    List<Training> findTrainerTrainings(String trainerUsername, java.time.LocalDate periodFrom,
+                                         java.time.LocalDate periodTo, String traineeName);
 }

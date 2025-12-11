@@ -128,6 +128,72 @@ public class TrainingService {
     }
 
     /**
+     * Get trainee trainings with optional filters
+     *
+     * @param traineeUsername trainee username
+     * @param periodFrom start date filter (optional)
+     * @param periodTo end date filter (optional)
+     * @param trainerName trainer name filter (optional)
+     * @param trainingType training type filter (optional)
+     * @return filtered list of trainings
+     */
+    public List<Training> getTraineeTrainings(String traineeUsername, LocalDate periodFrom,
+                                               LocalDate periodTo, String trainerName, String trainingType) {
+        logger.info("Getting trainings for trainee: {} with filters", traineeUsername);
+        return trainingDao.findTraineeTrainings(traineeUsername, periodFrom, periodTo, trainerName, trainingType);
+    }
+
+    /**
+     * Get trainer trainings with optional filters
+     *
+     * @param trainerUsername trainer username
+     * @param periodFrom start date filter (optional)
+     * @param periodTo end date filter (optional)
+     * @param traineeName trainee name filter (optional)
+     * @return filtered list of trainings
+     */
+    public List<Training> getTrainerTrainings(String trainerUsername, LocalDate periodFrom,
+                                               LocalDate periodTo, String traineeName) {
+        logger.info("Getting trainings for trainer: {} with filters", trainerUsername);
+        return trainingDao.findTrainerTrainings(trainerUsername, periodFrom, periodTo, traineeName);
+    }
+
+    /**
+     * Create training by usernames
+     *
+     * @param traineeUsername trainee username
+     * @param trainerUsername trainer username
+     * @param trainingName training name
+     * @param trainingDate training date
+     * @param trainingDuration training duration in minutes
+     * @return created training
+     */
+    public Training createTrainingByUsernames(String traineeUsername, String trainerUsername,
+                                               String trainingName, LocalDate trainingDate,
+                                               Integer trainingDuration) {
+        logger.info("Creating training: {} for trainee: {} with trainer: {}",
+                trainingName, traineeUsername, trainerUsername);
+
+        var trainee = traineeDao.findByUsername(traineeUsername)
+                .orElseThrow(() -> new IllegalArgumentException("Trainee not found: " + traineeUsername));
+
+        var trainer = trainerDao.findByUsername(trainerUsername)
+                .orElseThrow(() -> new IllegalArgumentException("Trainer not found: " + trainerUsername));
+
+        // Use trainer's specialization as training type
+        String trainingTypeName = trainer.getSpecialization();
+        TrainingType trainingType = trainingTypeService.getTrainingTypeByName(trainingTypeName)
+                .orElseGet(() -> trainingTypeService.createTrainingType(trainingTypeName));
+
+        Training training = new Training(null, trainee.getId(), trainer.getId(), trainingName,
+                trainingType, trainingDate, trainingDuration);
+
+        Training savedTraining = trainingDao.create(training);
+        logger.info("Training created successfully with ID: {}", savedTraining.getId());
+        return savedTraining;
+    }
+
+    /**
      * Validate training input parameters
      */
     private void validateTrainingInput(Long traineeId, Long trainerId, String trainingName,
