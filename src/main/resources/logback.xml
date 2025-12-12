@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!-- Console Appender -->
+    <!-- Console Appender with Transaction ID -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>%d{HH:mm:ss.SSS} [%X{transactionId:-NO_TXN}] [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- File Appender -->
+    <!-- File Appender with Transaction ID -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/gym-crm.log</file>
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%X{transactionId:-NO_TXN}] [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <fileNamePattern>logs/gym-crm.%d{yyyy-MM-dd}.log</fileNamePattern>
@@ -20,14 +20,21 @@
         </rollingPolicy>
     </appender>
 
+    <!-- REST API Request/Response logging -->
+    <logger name="filter.RequestLoggingFilter" level="INFO" />
+    <logger name="filter.TransactionIdFilter" level="DEBUG" />
+
     <!-- Application loggers -->
-    <logger name="com.gymcrm" level="DEBUG" />
+    <logger name="controller" level="DEBUG" />
+    <logger name="service" level="DEBUG" />
+    <logger name="dao" level="DEBUG" />
 
     <!-- Spring Framework loggers -->
     <logger name="org.springframework" level="INFO" />
+    <logger name="org.springframework.web" level="DEBUG" />
 
     <!-- Root logger -->
-    <root level="DEBUG">
+    <root level="INFO">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />
     </root>
