@@ -72,7 +72,7 @@ public class Training {
         this.trainingDuration = trainingDuration;
     }
 
-    // Temporary backward compatibility constructor (will be removed in Step 3)
+    // Backward compatibility constructor for legacy Storage class (deprecated)
     @Deprecated
     public Training(Long id, Long traineeId, Long trainerId, String trainingName,
                     TrainingType trainingType, LocalDate trainingDate, Integer trainingDuration) {
@@ -93,7 +93,7 @@ public class Training {
         this.trainingDuration = trainingDuration;
     }
 
-    // Backward compatibility methods for accessing IDs
+    // Convenience methods for accessing IDs
     @Transient
     public Long getTraineeId() {
         return trainee != null ? trainee.getId() : null;
@@ -102,26 +102,5 @@ public class Training {
     @Transient
     public Long getTrainerId() {
         return trainer != null ? trainer.getId() : null;
-    }
-
-    // Temporary backward compatibility setters (will be removed in Step 3)
-    @Transient
-    @Deprecated
-    public void setTraineeId(Long traineeId) {
-        if (traineeId != null) {
-            Trainee temp = new Trainee();
-            temp.setId(traineeId);
-            this.trainee = temp;
-        }
-    }
-
-    @Transient
-    @Deprecated
-    public void setTrainerId(Long trainerId) {
-        if (trainerId != null) {
-            Trainer temp = new Trainer();
-            temp.setId(trainerId);
-            this.trainer = temp;
-        }
     }
 }

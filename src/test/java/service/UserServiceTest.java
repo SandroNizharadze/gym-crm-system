@@ -2,6 +2,7 @@ package service;
 
 import model.Trainee;
 import model.Trainer;
+import model.TrainingType;
 import model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +50,8 @@ class UserServiceTest {
         traineeStorage = new HashMap<>();
         trainerStorage = new HashMap<>();
 
-        // Setup mock storage to return our test data (using lenient to avoid unnecessary stubbing warnings)
+        // Setup mock storage to return our test data (using lenient to avoid
+        // unnecessary stubbing warnings)
         lenient().when(storage.getTraineeStorage()).thenReturn(traineeStorage);
         lenient().when(storage.getTrainerStorage()).thenReturn(trainerStorage);
     }
@@ -181,8 +183,10 @@ class UserServiceTest {
         User user1 = new User("Bob", "Johnson", "Bob.Johnson", "pass1", true);
         User user2 = new User("Alice", "Williams", "Alice.Williams", "pass2", true);
 
-        Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "Bob.Johnson", "pass1", true, "Yoga");
-        Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "Alice.Williams", "pass2", true, "Cardio");
+        TrainingType yogaType = new TrainingType(1L, "Yoga");
+        TrainingType cardioType = new TrainingType(2L, "Cardio");
+        Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "Bob.Johnson", "pass1", true, yogaType);
+        Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "Alice.Williams", "pass2", true, cardioType);
 
         trainerStorage.put(1L, trainer1);
         trainerStorage.put(2L, trainer2);
@@ -204,7 +208,8 @@ class UserServiceTest {
         User trainerUser = new User("Jane", "Smith", "Jane.Smith", "pass2", true);
 
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
-        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass2", true, "Yoga");
+        TrainingType yogaType = new TrainingType(1L, "Yoga");
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass2", true, yogaType);
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -226,7 +231,8 @@ class UserServiceTest {
         User trainerUser = new User("John", "Doe", "John.Doe1", "pass2", true);
 
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
-        Trainer trainer = new Trainer(1L, "John", "Doe", "John.Doe1", "pass2", true, "Yoga");
+        TrainingType yogaType = new TrainingType(1L, "Yoga");
+        Trainer trainer = new Trainer(1L, "John", "Doe", "John.Doe1", "pass2", true, yogaType);
 
         traineeStorage.put(1L, trainee);
         trainerStorage.put(1L, trainer);
@@ -291,7 +297,8 @@ class UserServiceTest {
     void testUsernameExists_InTrainerStorage() {
         // Given
         User user = new User("Jane", "Smith", "Jane.Smith", "pass1", true);
-        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass1", true, "Yoga");
+        TrainingType yogaType = new TrainingType(1L, "Yoga");
+        Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass1", true, yogaType);
         trainerStorage.put(1L, trainer);
 
         // When
@@ -308,7 +315,8 @@ class UserServiceTest {
         Trainee existingTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address");
         traineeStorage.put(1L, existingTrainee);
 
-        // Mock behavior: when creating new trainer with same name, should pass existing usernames
+        // Mock behavior: when creating new trainer with same name, should pass existing
+        // usernames
         when(usernameGenerator.generateUsername(eq("John"), eq("Doe"), anySet()))
                 .thenReturn("John.Doe1");
         when(passwordGenerator.generatePassword()).thenReturn("NewPass123");

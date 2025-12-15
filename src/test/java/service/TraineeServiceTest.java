@@ -2,6 +2,8 @@ package service;
 
 import dao.TraineeDao;
 import model.Trainee;
+import model.Trainer;
+import model.TrainingType;
 import model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -303,5 +305,231 @@ class TraineeServiceTest {
         assertNotNull(result);
         assertTrue(result.isEmpty());
         verify(traineeDao).findAll();
+    }
+
+    @Test
+    void testDeleteTraineeByUsername_Success() {
+        // Given
+        String username = "John.Doe";
+        when(traineeDao.deleteByUsername(username)).thenReturn(true);
+
+        // When
+        boolean result = traineeService.deleteTraineeByUsername(username);
+
+        // Then
+        assertTrue(result);
+        verify(traineeDao).deleteByUsername(username);
+    }
+
+    @Test
+    void testDeleteTraineeByUsername_NotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.deleteByUsername(username)).thenReturn(false);
+
+        // When
+        boolean result = traineeService.deleteTraineeByUsername(username);
+
+        // Then
+        assertFalse(result);
+        verify(traineeDao).deleteByUsername(username);
+    }
+
+    @Test
+    void testActivateTrainee_Success() {
+        // Given
+        String username = "John.Doe";
+        testTrainee.setActive(false); // Start as inactive
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.activateTrainee(username);
+
+        // Then
+        assertNotNull(result);
+        verify(traineeDao).update(argThat(trainee -> trainee.isActive()));
+    }
+
+    @Test
+    void testActivateTrainee_NotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.activateTrainee(username));
+        verify(traineeDao, never()).update(any());
+    }
+
+    @Test
+    void testDeactivateTrainee_Success() {
+        // Given
+        String username = "John.Doe";
+        testTrainee.setActive(true); // Start as active
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.deactivateTrainee(username);
+
+        // Then
+        assertNotNull(result);
+        verify(traineeDao).update(argThat(trainee -> !trainee.isActive()));
+    }
+
+    @Test
+    void testChangePassword_Success() {
+        // Given
+        String username = "John.Doe";
+        String oldPassword = "Pass123456";
+        String newPassword = "NewPass789";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        boolean result = traineeService.changePassword(username, oldPassword, newPassword);
+
+        // Then
+        assertTrue(result);
+        verify(traineeDao).update(argThat(trainee -> trainee.getPassword().equals(newPassword)));
+    }
+
+    @Test
+    void testChangePassword_WrongOldPassword() {
+        // Given
+        String username = "John.Doe";
+        String wrongOldPassword = "WrongPass";
+        String newPassword = "NewPass789";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.changePassword(username, wrongOldPassword, newPassword));
+        verify(traineeDao, never()).update(any());
+    }
+
+    @Test
+    void testChangePassword_TraineeNotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.changePassword(username, "oldPass", "newPass"));
+    }
+
+    @Test
+    void testAuthenticateTrainee_Success() {
+        // Given
+        String username = "John.Doe";
+        String password = "Pass123456";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+
+        // When
+        boolean result = traineeService.authenticateTrainee(username, password);
+
+        // Then
+        assertTrue(result);
+    }
+
+    @Test
+    void testAuthenticateTrainee_WrongPassword() {
+        // Given
+        String username = "John.Doe";
+        String wrongPassword = "WrongPassword";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+
+        // When
+        boolean result = traineeService.authenticateTrainee(username, wrongPassword);
+
+        // Then
+        assertFalse(result);
+    }
+
+    @Test
+    void testAuthenticateTrainee_NotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.empty());
+
+        // When
+        boolean result = traineeService.authenticateTrainee(username, "anyPassword");
+
+        // Then
+        assertFalse(result);
+    }
+
+    @Test
+    void testGetUnassignedTrainers_Success() {
+        // Given
+        String traineeUsername = "John.Doe";
+        TrainingType yogaType = new TrainingType("Yoga");
+        Trainer trainer1 = new Trainer("Jane", "Coach", "Jane.Coach", "pass", true, yogaType);
+        Trainer trainer2 = new Trainer("Bob", "Instructor", "Bob.Instructor", "pass", true, yogaType);
+        List<Trainer> unassignedTrainers = Arrays.asList(trainer1, trainer2);
+
+        when(traineeDao.findUnassignedTrainers(traineeUsername)).thenReturn(unassignedTrainers);
+
+        // When
+        List<Trainer> result = traineeService.getUnassignedTrainers(traineeUsername);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        verify(traineeDao).findUnassignedTrainers(traineeUsername);
+    }
+
+    @Test
+    void testUpdateTrainersList_Success() {
+        // Given
+        String traineeUsername = "John.Doe";
+        List<String> trainerUsernames = Arrays.asList("Trainer1", "Trainer2");
+
+        // When
+        traineeService.updateTrainersList(traineeUsername, trainerUsernames);
+
+        // Then
+        verify(traineeDao).updateTrainersList(traineeUsername, trainerUsernames);
+    }
+
+    @Test
+    void testUpdateTraineeByUsername_Success() {
+        // Given
+        String username = "John.Doe";
+        String firstName = "Johnny";
+        String lastName = "Doe";
+        LocalDate dateOfBirth = LocalDate.of(1990, 5, 15);
+        String address = "999 Updated St";
+        Boolean isActive = true;
+
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
+
+        // When
+        Trainee result = traineeService.updateTraineeByUsername(username, firstName, lastName, 
+                dateOfBirth, address, isActive);
+
+        // Then
+        assertNotNull(result);
+        verify(traineeDao).update(argThat(trainee -> 
+                trainee.getUsername().equals(username) &&
+                trainee.getFirstName().equals(firstName) &&
+                trainee.getAddress().equals(address)));
+    }
+
+    @Test
+    void testUpdateTraineeByUsername_NotFound() {
+        // Given
+        String username = "NonExistent";
+        when(traineeDao.findByUsername(username)).thenReturn(Optional.empty());
+
+        // When & Then
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.updateTraineeByUsername(username, "John", "Doe", 
+                        LocalDate.now(), "Address", true));
+        verify(traineeDao, never()).update(any());
     }
 }

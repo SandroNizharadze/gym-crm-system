@@ -134,7 +134,6 @@
             <version>6.2.12</version>
         </dependency>
 
-
         <!-- Jakarta Persistence API -->
         <dependency>
             <groupId>jakarta.persistence</groupId>
@@ -142,21 +141,21 @@
             <version>3.1.0</version>
         </dependency>
 
-        <!-- Spring WebMVC Configurer -->
+        <!-- Spring WebMVC -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
             <version>6.2.12</version>
         </dependency>
 
-        <!-- ObjectMapper for JSON processing -->
+        <!-- Jackson for JSON processing -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>2.19.2</version>
         </dependency>
 
-        <!-- Java Time Module for Jackson -->
+        <!-- Jackson for Java 8 Date/Time -->
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
