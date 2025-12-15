@@ -9,14 +9,7 @@ import org.springframework.context.annotation.PropertySource;
  * Spring Java-based configuration for Gym CRM application.
  */
 @Configuration
-@ComponentScan(basePackages = {
-        "storage",
-        "dao",
-        "service",
-        "util",
-        "facade",
-        "config"
-})
+@ComponentScan("com.example.gymcrm")
 @PropertySource("classpath:application.properties")
 @Import(HibernateConfig.class)
 public class AppConfig {
