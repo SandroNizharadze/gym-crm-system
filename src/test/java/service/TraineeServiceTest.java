@@ -488,10 +488,13 @@ class TraineeServiceTest {
         String traineeUsername = "John.Doe";
         List<String> trainerUsernames = Arrays.asList("Trainer1", "Trainer2");
 
+        when(traineeDao.findByUsername(traineeUsername)).thenReturn(Optional.of(testTrainee));
+
         // When
         traineeService.updateTrainersList(traineeUsername, trainerUsernames);
 
         // Then
+        verify(traineeDao).findByUsername(traineeUsername);
         verify(traineeDao).updateTrainersList(traineeUsername, trainerUsernames);
     }
 

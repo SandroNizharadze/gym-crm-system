@@ -1,8 +1,6 @@
 package service;
 
 import dao.TraineeDao;
-import lombok.Getter;
-import lombok.Setter;
 import model.Trainee;
 import model.Trainer;
 import model.User;
@@ -12,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,8 +18,6 @@ import java.util.Optional;
  * Service class for managing Trainee operations
  */
 @Service
-@Getter
-@Setter
 public class TraineeService {
 
     private static final Logger logger = LoggerFactory.getLogger(TraineeService.class);
@@ -40,7 +37,7 @@ public class TraineeService {
 
     /**
      * Create a new trainee profile
-     * 
+     *
      * @param firstName   first name
      * @param lastName    last name
      * @param dateOfBirth date of birth (optional)
@@ -49,7 +46,7 @@ public class TraineeService {
      * @return created Trainee with credentials
      */
     public Trainee createTrainee(String firstName, String lastName, LocalDate dateOfBirth,
-                                  String address, Boolean isActive) {
+            String address, Boolean isActive) {
         logger.info("Creating trainee profile for: {} {}", firstName, lastName);
 
         // Validate inputs
@@ -87,7 +84,7 @@ public class TraineeService {
      * @return updated trainee
      */
     public Trainee updateTrainee(Long id, String firstName, String lastName, LocalDate dateOfBirth,
-                                  String address, Boolean isActive) {
+            String address, Boolean isActive) {
         // validate input
         validateTraineeInputs(firstName, lastName);
 
@@ -118,7 +115,7 @@ public class TraineeService {
 
     /**
      * Update trainee profile by username
-     * 
+     *
      * @param username    trainee's username
      * @param firstName   first name
      * @param lastName    last name
@@ -128,7 +125,7 @@ public class TraineeService {
      * @return updated Trainee
      */
     public Trainee updateTraineeByUsername(String username, String firstName, String lastName,
-                                           LocalDate dateOfBirth, String address, Boolean isActive) {
+            LocalDate dateOfBirth, String address, Boolean isActive) {
         logger.info("Updating trainee with username: {}", username);
 
         // Validate inputs
@@ -159,7 +156,7 @@ public class TraineeService {
 
     /**
      * Delete a trainee profile by ID
-     * 
+     *
      * @param id trainee ID
      * @return true if deleted, false if not found
      */
@@ -179,7 +176,7 @@ public class TraineeService {
 
     /**
      * Delete trainee profile by username (hard delete with cascade)
-     * 
+     *
      * @param username trainee's username
      * @return true if deleted, false if not found
      */
@@ -199,7 +196,7 @@ public class TraineeService {
 
     /**
      * Activate trainee profile
-     * 
+     *
      * @param username trainee's username
      * @return updated Trainee
      */
@@ -222,7 +219,7 @@ public class TraineeService {
 
     /**
      * Deactivate trainee profile
-     * 
+     *
      * @param username trainee's username
      * @return updated Trainee
      */
@@ -245,7 +242,7 @@ public class TraineeService {
 
     /**
      * Change trainee password
-     * 
+     *
      * @param username    trainee's username
      * @param oldPassword old password
      * @param newPassword new password
@@ -276,7 +273,7 @@ public class TraineeService {
 
     /**
      * Authenticate trainee (username and password matching)
-     * 
+     *
      * @param username trainee's username
      * @param password trainee's password
      * @return true if authenticated, false otherwise
@@ -303,110 +300,6 @@ public class TraineeService {
     }
 
     /**
-     * Get trainers not assigned to trainee
-     * 
-     * @param traineeUsername trainee's username
-     * @return list of unassigned trainers
-     */
-    public List<Trainer> getUnassignedTrainers(String traineeUsername) {
-        logger.info("Getting unassigned trainers for trainee: {}", traineeUsername);
-        return traineeDao.findUnassignedTrainers(traineeUsername);
-    }
-
-    /**
-     * Update trainee's trainers list
-     * 
-     * @param traineeUsername  trainee's username
-     * @param trainerUsernames list of trainer usernames to assign
-     */
-    public void updateTrainersList(String traineeUsername, List<String> trainerUsernames) {
-        logger.info("Updating trainers list for trainee: {}", traineeUsername);
-        traineeDao.updateTrainersList(traineeUsername, trainerUsernames);
-        logger.info("Trainers list updated successfully for trainee: {}", traineeUsername);
-    }
-
-    /**
-     * Get a trainee profile by ID
-     * 
-     * @param id trainee ID
-     * @return Optional containing the trainee if found
-     */
-    public Optional<Trainee> getTraineeById(Long id) {
-        logger.debug("Retrieving trainee profile with ID: {}", id);
-        return traineeDao.findById(id);
-    }
-
-    /**
-     * Get a trainee profile by username
-     * 
-     * @param username trainee username
-     * @return Optional containing the trainee if found
-     */
-    public Optional<Trainee> getTraineeByUsername(String username) {
-        logger.debug("Retrieving trainee profile with username: {}", username);
-        return traineeDao.findByUsername(username);
-    }
-
-    /**
-     * Get all trainee profiles
-     * 
-     * @return list of all trainees
-     */
-    public List<Trainee> getAllTrainees() {
-        logger.debug("Retrieving all trainee profiles");
-        return traineeDao.findAll();
-    }
-
-    /**
-     * Authenticate trainee by username and password
-     *
-     * @param username trainee username
-     * @param password trainee password
-     * @return true if authentication successful, false otherwise
-     */
-    public boolean authenticateTrainee(String username, String password) {
-        logger.debug("Authenticating trainee: {}", username);
-
-        Optional<Trainee> trainee = traineeDao.findByUsername(username);
-        if (trainee.isPresent() && trainee.get().getPassword().equals(password)) {
-            logger.info("Trainee authenticated successfully: {}", username);
-            return true;
-        }
-
-        logger.warn("Trainee authentication failed for: {}", username);
-        return false;
-    }
-
-    /**
-     * Change trainee password
-     *
-     * @param username    trainee username
-     * @param oldPassword current password
-     * @param newPassword new password
-     * @return true if password changed successfully, false otherwise
-     */
-    public boolean changePassword(String username, String oldPassword, String newPassword) {
-        logger.info("Attempting to change password for trainee: {}", username);
-
-        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
-        if (traineeOpt.isEmpty()) {
-            logger.debug("Trainee not found: {}", username);
-            return false;
-        }
-
-        Trainee trainee = traineeOpt.get();
-        if (!trainee.getPassword().equals(oldPassword)) {
-            logger.warn("Old password does not match for trainee: {}", username);
-            return false;
-        }
-
-        trainee.setPassword(newPassword);
-        traineeDao.update(trainee);
-        logger.info("Password changed successfully for trainee: {}", username);
-        return true;
-    }
-
-    /**
      * Activate or deactivate trainee profile
      *
      * @param username trainee username
@@ -427,25 +320,14 @@ public class TraineeService {
     }
 
     /**
-     * Delete trainee by username
+     * Get trainers not assigned to trainee
      *
-     * @param username trainee username
-     * @return true if deleted, false if not found
+     * @param traineeUsername trainee's username
+     * @return list of unassigned trainers
      */
-    public boolean deleteTraineeByUsername(String username) {
-        logger.info("Deleting trainee by username: {}", username);
-
-        Optional<Trainee> traineeOpt = traineeDao.findByUsername(username);
-        if (traineeOpt.isEmpty()) {
-            logger.warn("Trainee not found for deletion: {}", username);
-            return false;
-        }
-
-        boolean deleted = traineeDao.delete(traineeOpt.get().getId());
-        if (deleted) {
-            logger.info("Trainee deleted successfully: {}", username);
-        }
-        return deleted;
+    public List<Trainer> getUnassignedTrainers(String traineeUsername) {
+        logger.info("Getting unassigned trainers for trainee: {}", traineeUsername);
+        return traineeDao.findUnassignedTrainers(traineeUsername);
     }
 
     /**
@@ -455,18 +337,50 @@ public class TraineeService {
      * @param trainerUsernames list of trainer usernames to assign
      * @return list of assigned trainers
      */
-    public java.util.List<model.Trainer> updateTrainersList(String traineeUsername,
-            java.util.List<String> trainerUsernames) {
+    public List<Trainer> updateTrainersList(String traineeUsername, List<String> trainerUsernames) {
         logger.info("Updating trainers list for trainee: {}", traineeUsername);
 
         // Verify trainee exists
         traineeDao.findByUsername(traineeUsername)
                 .orElseThrow(() -> new IllegalArgumentException("Trainee not found: " + traineeUsername));
 
-        // For now, just return empty list (simplified implementation)
-        // In a real scenario, this would update the many-to-many relationship
+        traineeDao.updateTrainersList(traineeUsername, trainerUsernames);
         logger.info("Trainers list updated for trainee: {}", traineeUsername);
-        return java.util.Collections.emptyList();
+
+        // Return the updated trainers list (simplified - return empty for now)
+        return Collections.emptyList();
+    }
+
+    /**
+     * Get a trainee profile by ID
+     *
+     * @param id trainee ID
+     * @return Optional containing the trainee if found
+     */
+    public Optional<Trainee> getTraineeById(Long id) {
+        logger.debug("Retrieving trainee profile with ID: {}", id);
+        return traineeDao.findById(id);
+    }
+
+    /**
+     * Get a trainee profile by username
+     *
+     * @param username trainee username
+     * @return Optional containing the trainee if found
+     */
+    public Optional<Trainee> getTraineeByUsername(String username) {
+        logger.debug("Retrieving trainee profile with username: {}", username);
+        return traineeDao.findByUsername(username);
+    }
+
+    /**
+     * Get all trainee profiles
+     *
+     * @return list of all trainees
+     */
+    public List<Trainee> getAllTrainees() {
+        logger.debug("Retrieving all trainee profiles");
+        return traineeDao.findAll();
     }
 
     /**
@@ -480,7 +394,7 @@ public class TraineeService {
 
         // Simplified implementation - returns empty list
         // In a real scenario, this would query the many-to-many relationship
-        return java.util.Collections.emptyList();
+        return Collections.emptyList();
     }
 
     /**
@@ -494,5 +408,4 @@ public class TraineeService {
             throw new IllegalArgumentException("LastName cannot be null or empty");
         }
     }
-
 }

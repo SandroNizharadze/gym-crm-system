@@ -43,7 +43,7 @@ public class TrainerService {
 
     /**
      * Create a new trainer profile
-     * 
+     *
      * @param firstName          first name
      * @param lastName           last name
      * @param specializationName specialization name
@@ -85,7 +85,7 @@ public class TrainerService {
 
     /**
      * Update an existing trainer profile
-     * 
+     *
      * @param id                 trainer ID
      * @param firstName          first name
      * @param lastName           last name
@@ -131,7 +131,7 @@ public class TrainerService {
 
     /**
      * Update trainer profile by username
-     * 
+     *
      * @param username           trainer's username
      * @param firstName          first name
      * @param lastName           last name
@@ -177,7 +177,7 @@ public class TrainerService {
 
     /**
      * Delete a trainer profile by ID
-     * 
+     *
      * @param id trainer ID
      * @return true if deleted, false if not found
      */
@@ -197,7 +197,7 @@ public class TrainerService {
 
     /**
      * Activate trainer profile
-     * 
+     *
      * @param username trainer's username
      * @return updated Trainer
      */
@@ -220,7 +220,7 @@ public class TrainerService {
 
     /**
      * Deactivate trainer profile
-     * 
+     *
      * @param username trainer's username
      * @return updated Trainer
      */
@@ -243,7 +243,7 @@ public class TrainerService {
 
     /**
      * Change trainer password
-     * 
+     *
      * @param username    trainer's username
      * @param oldPassword old password
      * @param newPassword new password
@@ -274,7 +274,7 @@ public class TrainerService {
 
     /**
      * Authenticate trainer (username and password matching)
-     * 
+     *
      * @param username trainer's username
      * @param password trainer's password
      * @return true if authenticated, false otherwise
@@ -302,7 +302,7 @@ public class TrainerService {
 
     /**
      * Get trainer by ID
-     * 
+     *
      * @param id trainer ID
      * @return Optional containing Trainer if found
      */
@@ -313,7 +313,7 @@ public class TrainerService {
 
     /**
      * Get trainer by username
-     * 
+     *
      * @param username trainer's username
      * @return Optional containing Trainer if found
      */
@@ -324,61 +324,12 @@ public class TrainerService {
 
     /**
      * Get all trainers
-     * 
+     *
      * @return list of all trainers
      */
-    public java.util.List<Trainer> getAllTrainers() {
+    public List<Trainer> getAllTrainers() {
         logger.debug("Retrieving all trainers");
         return trainerDao.findAll();
-    }
-
-    /**
-     * Authenticate trainer by username and password
-     *
-     * @param username trainer username
-     * @param password trainer password
-     * @return true if authentication successful, false otherwise
-     */
-    public boolean authenticateTrainer(String username, String password) {
-        logger.debug("Authenticating trainer: {}", username);
-
-        Optional<Trainer> trainer = trainerDao.findByUsername(username);
-        if (trainer.isPresent() && trainer.get().getPassword().equals(password)) {
-            logger.info("Trainer authenticated successfully: {}", username);
-            return true;
-        }
-
-        logger.warn("Trainer authentication failed for: {}", username);
-        return false;
-    }
-
-    /**
-     * Change trainer password
-     *
-     * @param username    trainer username
-     * @param oldPassword current password
-     * @param newPassword new password
-     * @return true if password changed successfully, false otherwise
-     */
-    public boolean changePassword(String username, String oldPassword, String newPassword) {
-        logger.info("Attempting to change password for trainer: {}", username);
-
-        Optional<Trainer> trainerOpt = trainerDao.findByUsername(username);
-        if (trainerOpt.isEmpty()) {
-            logger.debug("Trainer not found: {}", username);
-            return false;
-        }
-
-        Trainer trainer = trainerOpt.get();
-        if (!trainer.getPassword().equals(oldPassword)) {
-            logger.warn("Old password does not match for trainer: {}", username);
-            return false;
-        }
-
-        trainer.setPassword(newPassword);
-        trainerDao.update(trainer);
-        logger.info("Password changed successfully for trainer: {}", username);
-        return true;
     }
 
     /**
@@ -445,5 +396,4 @@ public class TrainerService {
             throw new IllegalArgumentException("Specialization cannot be null or empty");
         }
     }
-
 }

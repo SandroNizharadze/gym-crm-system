@@ -5,6 +5,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dto.request.TrainerRegistrationRequest;
 import exception.GlobalExceptionHandler;
 import model.Trainer;
+import model.TrainingType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,8 @@ class TrainerControllerTest {
     private TrainerController trainerController;
 
     private Trainer testTrainer;
+    private TrainingType fitnessType;
+    private TrainingType yogaType;
 
     @BeforeEach
     void setUp() {
@@ -55,6 +58,10 @@ class TrainerControllerTest {
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
                 .build();
 
+        // Setup training types
+        fitnessType = new TrainingType(1L, "Fitness");
+        yogaType = new TrainingType(2L, "Yoga");
+
         // Setup test data
         testTrainer = new Trainer();
         testTrainer.setId(1L);
@@ -62,7 +69,7 @@ class TrainerControllerTest {
         testTrainer.setPassword("password123");
         testTrainer.setFirstName("Jane");
         testTrainer.setLastName("Smith");
-        testTrainer.setSpecialization("Fitness");
+        testTrainer.setSpecialization(fitnessType);
         testTrainer.setActive(true);
     }
 
@@ -115,7 +122,7 @@ class TrainerControllerTest {
         Trainer yogaTrainer = new Trainer();
         yogaTrainer.setUsername("bob.wilson");
         yogaTrainer.setPassword("xyz789");
-        yogaTrainer.setSpecialization("Yoga");
+        yogaTrainer.setSpecialization(yogaType);
 
         when(trainerService.createTrainer("Bob", "Wilson", "Yoga", true))
                 .thenReturn(yogaTrainer);

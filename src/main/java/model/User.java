@@ -63,4 +63,17 @@ public class User {
         this.password = password;
         this.isActive = isActive == null || isActive;
     }
+
+    // Explicit methods for isActive to ensure consistent naming
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        this.isActive = active;
+    }
+
+    public void setActive(Boolean active) {
+        this.isActive = active == null || active;
+    }
 }
