@@ -6,8 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Trainer entity representing gym instructors/coaches.
@@ -28,10 +28,10 @@ public class Trainer extends User {
     private TrainingType specialization;
 
     @OneToMany(mappedBy = "trainer", fetch = FetchType.LAZY)
-    private List<Training> trainings = new ArrayList<>();
+    private Set<Training> trainings = new HashSet<>();
 
     @ManyToMany(mappedBy = "trainers", fetch = FetchType.LAZY)
-    private List<Trainee> trainees = new ArrayList<>();
+    private Set<Trainee> trainees = new HashSet<>();
 
     public Trainer() {
         super();
