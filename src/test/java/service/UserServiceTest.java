@@ -45,10 +45,17 @@ class UserServiceTest {
     private Map<Long, Trainee> traineeStorage;
     private Map<Long, Trainer> trainerStorage;
 
+    private TrainingType yogaType;
+    private TrainingType cardioType;
+
     @BeforeEach
     void setUp() {
         traineeStorage = new HashMap<>();
         trainerStorage = new HashMap<>();
+
+        // Setup training types
+        yogaType = new TrainingType(1L, "Yoga");
+        cardioType = new TrainingType(2L, "Cardio");
 
         // Setup mock storage to return our test data (using lenient to avoid
         // unnecessary stubbing warnings)
@@ -158,9 +165,6 @@ class UserServiceTest {
     @Test
     void testGetAllExistingUsernames_OnlyTrainees() {
         // Given
-        User user1 = new User("John", "Doe", "John.Doe", "pass1", true);
-        User user2 = new User("Jane", "Smith", "Jane.Smith", "pass2", true);
-
         Trainee trainee1 = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
         Trainee trainee2 = new Trainee(2L, "Jane", "Smith", "Jane.Smith", "pass2", true, LocalDate.now(), "Address2");
 
@@ -180,11 +184,6 @@ class UserServiceTest {
     @Test
     void testGetAllExistingUsernames_OnlyTrainers() {
         // Given
-        User user1 = new User("Bob", "Johnson", "Bob.Johnson", "pass1", true);
-        User user2 = new User("Alice", "Williams", "Alice.Williams", "pass2", true);
-
-        TrainingType yogaType = new TrainingType(1L, "Yoga");
-        TrainingType cardioType = new TrainingType(2L, "Cardio");
         Trainer trainer1 = new Trainer(1L, "Bob", "Johnson", "Bob.Johnson", "pass1", true, yogaType);
         Trainer trainer2 = new Trainer(2L, "Alice", "Williams", "Alice.Williams", "pass2", true, cardioType);
 
@@ -204,11 +203,7 @@ class UserServiceTest {
     @Test
     void testGetAllExistingUsernames_BothTraineesAndTrainers() {
         // Given
-        User traineeUser = new User("John", "Doe", "John.Doe", "pass1", true);
-        User trainerUser = new User("Jane", "Smith", "Jane.Smith", "pass2", true);
-
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
-        TrainingType yogaType = new TrainingType(1L, "Yoga");
         Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass2", true, yogaType);
 
         traineeStorage.put(1L, trainee);
@@ -227,11 +222,7 @@ class UserServiceTest {
     @Test
     void testGetAllExistingUsernames_GlobalUniqueness() {
         // Given - Same name for Trainee and Trainer (should have different usernames)
-        User traineeUser = new User("John", "Doe", "John.Doe", "pass1", true);
-        User trainerUser = new User("John", "Doe", "John.Doe1", "pass2", true);
-
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
-        TrainingType yogaType = new TrainingType(1L, "Yoga");
         Trainer trainer = new Trainer(1L, "John", "Doe", "John.Doe1", "pass2", true, yogaType);
 
         traineeStorage.put(1L, trainee);
@@ -250,7 +241,6 @@ class UserServiceTest {
     @Test
     void testUsernameExists_True() {
         // Given
-        User user = new User("John", "Doe", "John.Doe", "pass1", true);
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
@@ -264,7 +254,6 @@ class UserServiceTest {
     @Test
     void testUsernameExists_False() {
         // Given
-        User user = new User("John", "Doe", "John.Doe", "pass1", true);
         Trainee trainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address1");
         traineeStorage.put(1L, trainee);
 
@@ -296,8 +285,6 @@ class UserServiceTest {
     @Test
     void testUsernameExists_InTrainerStorage() {
         // Given
-        User user = new User("Jane", "Smith", "Jane.Smith", "pass1", true);
-        TrainingType yogaType = new TrainingType(1L, "Yoga");
         Trainer trainer = new Trainer(1L, "Jane", "Smith", "Jane.Smith", "pass1", true, yogaType);
         trainerStorage.put(1L, trainer);
 
@@ -311,7 +298,6 @@ class UserServiceTest {
     @Test
     void testCreateUser_ChecksGlobalUsernames() {
         // Given - Add existing trainee with username "John.Doe"
-        User existingUser = new User("John", "Doe", "John.Doe", "pass1", true);
         Trainee existingTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "pass1", true, LocalDate.now(), "Address");
         traineeStorage.put(1L, existingTrainee);
 

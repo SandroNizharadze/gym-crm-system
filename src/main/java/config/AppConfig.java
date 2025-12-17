@@ -9,7 +9,14 @@ import org.springframework.context.annotation.PropertySource;
  * Spring Java-based configuration for Gym CRM application.
  */
 @Configuration
-@ComponentScan("com.example.gymcrm")
+@ComponentScan(basePackages = {
+        "storage",
+        "dao",
+        "service",
+        "util",
+        "facade",
+        "config"
+}, excludeFilters = @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE, classes = config.WebConfig.class))
 @PropertySource("classpath:application.properties")
 @Import(HibernateConfig.class)
 public class AppConfig {

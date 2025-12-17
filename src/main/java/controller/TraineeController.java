@@ -250,7 +250,7 @@ public class TraineeController {
                 trainer.getUsername(),
                 trainer.getFirstName(),
                 trainer.getLastName(),
-                trainer.getSpecialization()
+                trainer.getSpecialization() != null ? trainer.getSpecialization().getTrainingTypeName() : null
         );
     }
 

@@ -512,13 +512,12 @@ class TraineeServiceTest {
         when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
 
         // When
-        Trainee result = traineeService.updateTraineeByUsername(username, firstName, lastName, 
+        Trainee result = traineeService.updateTraineeByUsername(username, firstName, lastName,
                 dateOfBirth, address, isActive);
 
         // Then
         assertNotNull(result);
-        verify(traineeDao).update(argThat(trainee -> 
-                trainee.getUsername().equals(username) &&
+        verify(traineeDao).update(argThat(trainee -> trainee.getUsername().equals(username) &&
                 trainee.getFirstName().equals(firstName) &&
                 trainee.getAddress().equals(address)));
     }
@@ -531,7 +530,7 @@ class TraineeServiceTest {
 
         // When & Then
         assertThrows(IllegalArgumentException.class,
-                () -> traineeService.updateTraineeByUsername(username, "John", "Doe", 
+                () -> traineeService.updateTraineeByUsername(username, "John", "Doe",
                         LocalDate.now(), "Address", true));
         verify(traineeDao, never()).update(any());
     }

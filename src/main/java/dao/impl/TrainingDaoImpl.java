@@ -53,7 +53,7 @@ public class TrainingDaoImpl implements TrainingDao {
     public List<Training> findAll() {
         logger.debug("Retrieving all trainings");
         Session session = sessionFactory.getCurrentSession();
-
+        
         Query<Training> query = session.createQuery("FROM Training", Training.class);
         return query.getResultList();
     }
@@ -62,11 +62,11 @@ public class TrainingDaoImpl implements TrainingDao {
     public List<Training> findByTraineeId(Long traineeId) {
         logger.debug("Finding trainings for trainee ID: {}", traineeId);
         Session session = sessionFactory.getCurrentSession();
-
+        
         Query<Training> query = session.createQuery(
                 "SELECT t FROM Training t WHERE t.trainee.id = :traineeId", Training.class);
         query.setParameter("traineeId", traineeId);
-
+        
         return query.getResultList();
     }
 
@@ -74,11 +74,11 @@ public class TrainingDaoImpl implements TrainingDao {
     public List<Training> findByTrainerId(Long trainerId) {
         logger.debug("Finding trainings for trainer ID: {}", trainerId);
         Session session = sessionFactory.getCurrentSession();
-
+        
         Query<Training> query = session.createQuery(
                 "SELECT t FROM Training t WHERE t.trainer.id = :trainerId", Training.class);
         query.setParameter("trainerId", trainerId);
-
+        
         return query.getResultList();
     }
 
@@ -89,17 +89,17 @@ public class TrainingDaoImpl implements TrainingDao {
             LocalDate toDate,
             String trainerName,
             String trainingTypeName) {
-
+        
         logger.debug("Finding trainings for trainee: {} with filters", traineeUsername);
         Session session = sessionFactory.getCurrentSession();
-
+        
         StringBuilder hql = new StringBuilder(
                 "SELECT t FROM Training t " +
-                        "JOIN t.trainee trainee " +
-                        "JOIN t.trainer trainer " +
-                        "JOIN t.trainingType type " +
-                        "WHERE trainee.username = :traineeUsername");
-
+                "JOIN t.trainee trainee " +
+                "JOIN t.trainer trainer " +
+                "JOIN t.trainingType type " +
+                "WHERE trainee.username = :traineeUsername");
+        
         if (fromDate != null) {
             hql.append(" AND t.trainingDate >= :fromDate");
         }
@@ -112,10 +112,10 @@ public class TrainingDaoImpl implements TrainingDao {
         if (trainingTypeName != null && !trainingTypeName.isBlank()) {
             hql.append(" AND type.trainingTypeName = :trainingTypeName");
         }
-
+        
         Query<Training> query = session.createQuery(hql.toString(), Training.class);
         query.setParameter("traineeUsername", traineeUsername);
-
+        
         if (fromDate != null) {
             query.setParameter("fromDate", fromDate);
         }
@@ -128,7 +128,7 @@ public class TrainingDaoImpl implements TrainingDao {
         if (trainingTypeName != null && !trainingTypeName.isBlank()) {
             query.setParameter("trainingTypeName", trainingTypeName);
         }
-
+        
         List<Training> result = query.getResultList();
         logger.debug("Found {} trainings matching criteria", result.size());
         return result;
@@ -140,16 +140,16 @@ public class TrainingDaoImpl implements TrainingDao {
             LocalDate fromDate,
             LocalDate toDate,
             String traineeName) {
-
+        
         logger.debug("Finding trainings for trainer: {} with filters", trainerUsername);
         Session session = sessionFactory.getCurrentSession();
-
+        
         StringBuilder hql = new StringBuilder(
                 "SELECT t FROM Training t " +
-                        "JOIN t.trainer trainer " +
-                        "JOIN t.trainee trainee " +
-                        "WHERE trainer.username = :trainerUsername");
-
+                "JOIN t.trainer trainer " +
+                "JOIN t.trainee trainee " +
+                "WHERE trainer.username = :trainerUsername");
+        
         if (fromDate != null) {
             hql.append(" AND t.trainingDate >= :fromDate");
         }
@@ -159,10 +159,10 @@ public class TrainingDaoImpl implements TrainingDao {
         if (traineeName != null && !traineeName.isBlank()) {
             hql.append(" AND (trainee.firstName LIKE :traineeName OR trainee.lastName LIKE :traineeName)");
         }
-
+        
         Query<Training> query = session.createQuery(hql.toString(), Training.class);
         query.setParameter("trainerUsername", trainerUsername);
-
+        
         if (fromDate != null) {
             query.setParameter("fromDate", fromDate);
         }
@@ -172,7 +172,7 @@ public class TrainingDaoImpl implements TrainingDao {
         if (traineeName != null && !traineeName.isBlank()) {
             query.setParameter("traineeName", "%" + traineeName + "%");
         }
-
+        
         List<Training> result = query.getResultList();
         logger.debug("Found {} trainings matching criteria", result.size());
         return result;
