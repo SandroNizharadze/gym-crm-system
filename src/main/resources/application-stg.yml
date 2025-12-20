@@ -1,0 +1,37 @@
+# Gym CRM Application - Staging Environment Configuration
+# Used for pre-production testing
+
+spring:
+  datasource:
+    url: jdbc:postgresql://stg-db-server:5432/gym_crm_stg
+    username: ${DB_USERNAME:gym_stg_user}
+    password: ${DB_PASSWORD:gym_stg_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: GymCRM-Stg-HikariPool
+      maximum-pool-size: 15
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Staging-specific logging
+logging:
+  level:
+    root: INFO
+    com.gymcrm: INFO
+    service: INFO
+    dao: INFO
+    controller: INFO
+    org.hibernate.SQL: WARN
+
+

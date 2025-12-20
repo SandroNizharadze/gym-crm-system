@@ -14,16 +14,15 @@ import org.springframework.context.annotation.PropertySource;
         "dao",
         "service",
         "util",
-        "facade",
-        "config"
-}, excludeFilters = @ComponentScan.Filter(type = org.springframework.context.annotation.FilterType.ASSIGNABLE_TYPE, classes = config.WebConfig.class))
+        "facade"
+})
 @PropertySource("classpath:application.properties")
 @Import(HibernateConfig.class)
 public class AppConfig {
 
     // All beans are configured via annotations
     // Component scanning will automatically detect:
-    // - @Component (Storage, Utilities, DataInitializer)
+    // - @Component (Storage, Utilities)
     // - @Repository (DAOs)
     // - @Service (Services)
     //

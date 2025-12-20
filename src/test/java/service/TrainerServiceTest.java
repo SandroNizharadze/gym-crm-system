@@ -4,6 +4,7 @@ import dao.TrainerDao;
 import model.Trainer;
 import model.TrainingType;
 import model.User;
+import service.TrainingTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,9 @@ class TrainerServiceTest {
 
     @Mock
     private UserService userService;
+
+    @Mock
+    private TrainingTypeService trainingTypeService;
 
     @InjectMocks
     private TrainerService trainerService;
@@ -63,6 +67,7 @@ class TrainerServiceTest {
         Boolean isActive = true;
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(testUser);
+        when(trainingTypeService.getTrainingTypeByName(specialization)).thenReturn(Optional.of(yogaType));
         when(trainerDao.create(any(Trainer.class))).thenReturn(testTrainer);
 
         // When
@@ -89,6 +94,7 @@ class TrainerServiceTest {
         Trainer cardioTrainer = new Trainer(2L, firstName, lastName, "Jane.Smith", "Pass789", true, cardioType);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(cardioUser);
+        when(trainingTypeService.getTrainingTypeByName(specialization)).thenReturn(Optional.of(cardioType));
         when(trainerDao.create(any(Trainer.class))).thenReturn(cardioTrainer);
 
         // When
@@ -175,6 +181,7 @@ class TrainerServiceTest {
         Trainer inactiveTrainer = new Trainer(3L, firstName, lastName, "Bob.Johnson", "Pass999", false, strengthType);
 
         when(userService.createUser(firstName, lastName, isActive)).thenReturn(inactiveUser);
+        when(trainingTypeService.getTrainingTypeByName(specialization)).thenReturn(Optional.of(strengthType));
         when(trainerDao.create(any(Trainer.class))).thenReturn(inactiveTrainer);
 
         // When
@@ -198,6 +205,7 @@ class TrainerServiceTest {
         Trainer updatedTrainer = new Trainer(trainerId, firstName, lastName, "John.Doe", "Pass123456", true,
                 pilatesType);
         when(trainerDao.findById(trainerId)).thenReturn(Optional.of(testTrainer));
+        when(trainingTypeService.getTrainingTypeByName(newSpecialization)).thenReturn(Optional.of(pilatesType));
         when(trainerDao.update(any(Trainer.class))).thenReturn(updatedTrainer);
 
         // When

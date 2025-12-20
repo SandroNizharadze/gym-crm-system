@@ -1,0 +1,43 @@
+# Gym CRM Application - Production Environment Configuration
+# Used for production deployment
+
+spring:
+  datasource:
+    url: jdbc:postgresql://prod-db-server:5432/gym_crm_prod
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: GymCRM-Prod-HikariPool
+      maximum-pool-size: 20
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Production-specific logging
+logging:
+  level:
+    root: WARN
+    com.gymcrm: INFO
+    service: INFO
+    dao: INFO
+    controller: INFO
+    org.hibernate.SQL: ERROR
+
+# Production server configuration
+server:
+  tomcat:
+    max-threads: 200
+    accept-count: 100
+
+
