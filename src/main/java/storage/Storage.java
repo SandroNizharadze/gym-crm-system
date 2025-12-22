@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import service.TraineeService;
 import service.TrainerService;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -43,7 +43,7 @@ public class Storage {
     private final AtomicLong trainingIdGenerator = new AtomicLong(1);
     private final AtomicLong trainingTypeIdGenerator = new AtomicLong(1);
 
-    @Value("${storage.data.file}")
+    @Value("${app.storage.data-file}")
     private Resource dataFile;
 
     // Lazy injection to avoid circular dependency during bean creation
@@ -73,20 +73,25 @@ public class Storage {
     }
 
     /**
-     * Initialize storage with data from file after bean construction
+     * Initialize storage with data from file after bean construction.
+     * Note: Disabled for database-backed version. Data initialization is handled by
+     * DataInitializer.
      */
-    @PostConstruct
+    // @PostConstruct - Disabled to avoid circular dependencies with database-backed
+    // services
     public void init() {
         logger.info("Initializing storage from data file...");
-        
+
         // Initialize default training types
         initializeDefaultTrainingTypes();
-        
+
         if (dataFile != null && dataFile.exists()) {
             try {
                 loadDataFromFile();
-                logger.info("Storage initialized successfully. Trainees: {}, Trainers: {}, Trainings: {}, TrainingTypes: {}",
-                        traineeStorage.size(), trainerStorage.size(), trainingStorage.size(), trainingTypeStorage.size());
+                logger.info(
+                        "Storage initialized successfully. Trainees: {}, Trainers: {}, Trainings: {}, TrainingTypes: {}",
+                        traineeStorage.size(), trainerStorage.size(), trainingStorage.size(),
+                        trainingTypeStorage.size());
             } catch (IOException e) {
                 logger.error("Failed to load data from file: {}", e.getMessage(), e);
             }
@@ -94,7 +99,7 @@ public class Storage {
             logger.warn("Data file not found or not configured. Starting with empty storage.");
         }
     }
-    
+
     /**
      * Initialize default training types
      */
@@ -107,7 +112,7 @@ public class Storage {
         createDefaultTrainingType("General Fitness");
         logger.info("Initialized {} default training types", trainingTypeStorage.size());
     }
-    
+
     private void createDefaultTrainingType(String name) {
         TrainingType trainingType = new TrainingType();
         trainingType.setId(trainingTypeIdGenerator.getAndIncrement());

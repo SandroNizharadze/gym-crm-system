@@ -1,10 +1,9 @@
 import config.AppConfig;
 import facade.GymFacade;
+import lombok.extern.slf4j.Slf4j;
 import model.Trainee;
 import model.Trainer;
 import model.Training;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -14,9 +13,8 @@ import java.util.List;
 /**
  * Main application class to demonstrate Gym CRM functionality
  */
+@Slf4j
 public class GymCrmApplication {
-
-    private static final Logger log = LoggerFactory.getLogger(GymCrmApplication.class);
 
     public static void main(String[] args) {
         log.info("Starting Gym CRM Application...");
@@ -70,14 +68,12 @@ public class GymCrmApplication {
         List<Trainer> trainers = facade.getAllTrainers();
         log.info("Total Trainers: {}", trainers.size());
         trainers.forEach(t -> log.info("  - {} - {} (ID: {})",
-                t.getUsername(),
-                t.getSpecialization() != null ? t.getSpecialization().getTrainingTypeName() : "N/A",
-                t.getId()));
+                t.getUsername(), t.getSpecialization(), t.getId()));
 
         List<Training> trainings = facade.getAllTrainings();
         log.info("Total Trainings: {}", trainings.size());
         trainings.forEach(t -> log.info("  - {} ({}) on {} (ID: {})",
-                t.getTrainingName(),
+                t.getTrainingName(), 
                 t.getTrainingType() != null ? t.getTrainingType().getTrainingTypeName() : "N/A",
                 t.getTrainingDate(), t.getId()));
     }
@@ -113,8 +109,7 @@ public class GymCrmApplication {
         log.info("  ID: {}", trainer.getId());
         log.info("  Username: {}", trainer.getUsername());
         log.info("  Password: {}", trainer.getPassword());
-        log.info("  Specialization: {}",
-                trainer.getSpecialization() != null ? trainer.getSpecialization().getTrainingTypeName() : "N/A");
+        log.info("  Specialization: {}", trainer.getSpecialization());
     }
 
     private static void updateTrainee(GymFacade facade) {
@@ -156,8 +151,7 @@ public class GymCrmApplication {
             log.info("Created Training:");
             log.info("  ID: {}", training.getId());
             log.info("  Name: {}", training.getTrainingName());
-            log.info("  Type: {}",
-                    training.getTrainingType() != null ? training.getTrainingType().getTrainingTypeName() : "N/A");
+            log.info("  Type: {}", training.getTrainingType() != null ? training.getTrainingType().getTrainingTypeName() : "N/A");
             log.info("  Date: {}", training.getTrainingDate());
             log.info("  Duration: {} minutes", training.getTrainingDuration());
         }

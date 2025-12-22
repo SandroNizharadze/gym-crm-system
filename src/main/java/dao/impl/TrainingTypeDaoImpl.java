@@ -8,6 +8,7 @@ import org.hibernate.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ public class TrainingTypeDaoImpl implements TrainingTypeDao {
     private final SessionFactory sessionFactory;
 
     @Autowired
-    public TrainingTypeDaoImpl(SessionFactory sessionFactory) {
+    public TrainingTypeDaoImpl(@Lazy SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
 

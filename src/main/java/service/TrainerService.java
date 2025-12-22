@@ -42,6 +42,22 @@ public class TrainerService {
     }
 
     /**
+     * Lightweight liveness check used by health indicators.
+     *
+     * @return true if the trainer service can access the database
+     */
+    public boolean isAlive() {
+        try {
+            // Reuse an existing simple call; implementation may change later to use a dedicated repository ping
+            trainerDao.findAll();
+            return true;
+        } catch (Exception e) {
+            logger.error("TrainerService liveness check failed", e);
+            return false;
+        }
+    }
+
+    /**
      * Create a new trainer profile
      *
      * @param firstName          first name

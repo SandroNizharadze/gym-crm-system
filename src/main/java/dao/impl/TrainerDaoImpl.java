@@ -8,6 +8,7 @@ import org.hibernate.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ public class TrainerDaoImpl implements TrainerDao {
     private final SessionFactory sessionFactory;
 
     @Autowired
-    public TrainerDaoImpl(SessionFactory sessionFactory) {
+    public TrainerDaoImpl(@Lazy SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
 
@@ -97,5 +98,15 @@ public class TrainerDaoImpl implements TrainerDao {
 
         Query<Trainer> query = session.createQuery("FROM Trainer", Trainer.class);
         return query.getResultList();
+    }
+
+    @Override
+    public boolean existsAny() {
+        logger.debug("Checking if any trainer records exist (lightweight ping)");
+        Session session = sessionFactory.getCurrentSession();
+        Integer result = session.createQuery("SELECT 1 FROM Trainer", Integer.class)
+                .setMaxResults(1)
+                .uniqueResult();
+        return result != null;
     }
 }
