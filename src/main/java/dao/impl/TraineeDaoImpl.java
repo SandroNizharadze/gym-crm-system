@@ -165,4 +165,14 @@ public class TraineeDaoImpl implements TraineeDao {
         session.merge(trainee);
         logger.debug("Updated trainers list for trainee: {}", traineeUsername);
     }
+
+    @Override
+    public boolean existsAny() {
+        logger.debug("Checking if any trainee records exist (lightweight ping)");
+        Session session = sessionFactory.getCurrentSession();
+        Integer result = session.createQuery("SELECT 1 FROM Trainee", Integer.class)
+                .setMaxResults(1)
+                .uniqueResult();
+        return result != null;
+    }
 }

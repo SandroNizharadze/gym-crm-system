@@ -68,4 +68,11 @@ public interface TraineeDao {
      * @param trainerUsernames list of trainer usernames to assign
      */
     void updateTrainersList(String traineeUsername, List<String> trainerUsernames);
+
+    /**
+     * Lightweight existence check used for health indicators.
+     *
+     * @return true if at least one trainee record exists, false otherwise
+     */
+    boolean existsAny();
 }

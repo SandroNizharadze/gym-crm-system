@@ -27,17 +27,23 @@ public class TraineeServiceHealthIndicator implements HealthIndicator {
     @Transactional(readOnly = true)
     public Health health() {
         logger.debug("Checking trainee service health...");
-        
+
         try {
-            int traineeCount = traineeService.getAllTrainees().size();
-            
-            logger.debug("Trainee service health check passed. Total trainees: {}", traineeCount);
-            
-            return Health.up()
-                    .withDetail("service", "TraineeService")
-                    .withDetail("status", "Operational")
-                    .withDetail("totalTrainees", traineeCount)
-                    .build();
+            boolean alive = traineeService.isAlive();
+
+            if (alive) {
+                logger.debug("Trainee service health check passed (lightweight ping)");
+                return Health.up()
+                        .withDetail("service", "TraineeService")
+                        .withDetail("status", "Operational")
+                        .build();
+            } else {
+                logger.warn("Trainee service health check reported not alive");
+                return Health.down()
+                        .withDetail("service", "TraineeService")
+                        .withDetail("status", "Not alive")
+                        .build();
+            }
         } catch (Exception e) {
             logger.error("Trainee service health check failed", e);
             return Health.down()

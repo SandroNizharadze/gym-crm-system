@@ -99,4 +99,14 @@ public class TrainerDaoImpl implements TrainerDao {
         Query<Trainer> query = session.createQuery("FROM Trainer", Trainer.class);
         return query.getResultList();
     }
+
+    @Override
+    public boolean existsAny() {
+        logger.debug("Checking if any trainer records exist (lightweight ping)");
+        Session session = sessionFactory.getCurrentSession();
+        Integer result = session.createQuery("SELECT 1 FROM Trainer", Integer.class)
+                .setMaxResults(1)
+                .uniqueResult();
+        return result != null;
+    }
 }

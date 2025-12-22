@@ -59,8 +59,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
         logger.debug("Processing request: {} {}", method, path);
 
-        // Skip authentication for public paths
-        if (isPublicPath(path)) {
+        // Skip authentication for public registration endpoints (POST only)
+        if (isPublicPath(path, method)) {
             logger.debug("Public path, skipping authentication: {}", path);
             filterChain.doFilter(request, response);
             return;
@@ -150,8 +150,12 @@ public class AuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean isPublicPath(String path) {
-        return PUBLIC_PATHS.stream().anyMatch(path::endsWith);
+    private boolean isPublicPath(String path, String method) {
+        // Only POST registration endpoints are considered public
+        if (!"POST".equalsIgnoreCase(method)) {
+            return false;
+        }
+        return PUBLIC_PATHS.contains(path);
     }
 
     private boolean isExcludedPath(String path) {

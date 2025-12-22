@@ -4,6 +4,7 @@ import com.gymcrm.filter.AuthenticationFilter;
 import com.gymcrm.metrics.GymMetricsService;
 import filter.RequestLoggingFilter;
 import filter.TransactionIdFilter;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -17,6 +18,7 @@ import service.TrainerService;
  * Configures the authentication filter and other filters for API endpoints.
  */
 @Configuration
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
@@ -24,14 +26,6 @@ public class SecurityConfig {
     private final TraineeService traineeService;
     private final TrainerService trainerService;
     private final GymMetricsService metricsService;
-
-    public SecurityConfig(TraineeService traineeService,
-            TrainerService trainerService,
-            GymMetricsService metricsService) {
-        this.traineeService = traineeService;
-        this.trainerService = trainerService;
-        this.metricsService = metricsService;
-    }
 
     /**
      * Transaction ID filter - generates unique transaction IDs for request tracing.

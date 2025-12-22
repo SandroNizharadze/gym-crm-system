@@ -29,15 +29,21 @@ public class TrainerServiceHealthIndicator implements HealthIndicator {
         logger.debug("Checking trainer service health...");
 
         try {
-            int trainerCount = trainerService.getAllTrainers().size();
+            boolean alive = trainerService.isAlive();
 
-            logger.debug("Trainer service health check passed. Total trainers: {}", trainerCount);
-
-            return Health.up()
-                    .withDetail("service", "TrainerService")
-                    .withDetail("status", "Operational")
-                    .withDetail("totalTrainers", trainerCount)
-                    .build();
+            if (alive) {
+                logger.debug("Trainer service health check passed (lightweight ping)");
+                return Health.up()
+                        .withDetail("service", "TrainerService")
+                        .withDetail("status", "Operational")
+                        .build();
+            } else {
+                logger.warn("Trainer service health check reported not alive");
+                return Health.down()
+                        .withDetail("service", "TrainerService")
+                        .withDetail("status", "Not alive")
+                        .build();
+            }
         } catch (Exception e) {
             logger.error("Trainer service health check failed", e);
             return Health.down()

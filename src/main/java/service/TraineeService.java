@@ -36,6 +36,20 @@ public class TraineeService {
     }
 
     /**
+     * Lightweight liveness check used by health indicators.
+     *
+     * @return true if the trainee service can access the database
+     */
+    public boolean isAlive() {
+        try {
+            return traineeDao.existsAny();
+        } catch (Exception e) {
+            logger.error("TraineeService liveness check failed", e);
+            return false;
+        }
+    }
+
+    /**
      * Create a new trainee profile
      *
      * @param firstName   first name

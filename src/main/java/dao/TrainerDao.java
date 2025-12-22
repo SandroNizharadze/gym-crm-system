@@ -47,4 +47,11 @@ public interface TrainerDao {
      * @return list of all trainers
      */
     List<Trainer> findAll();
+
+    /**
+     * Lightweight existence check used for health indicators.
+     *
+     * @return true if at least one trainer record exists, false otherwise
+     */
+    boolean existsAny();
 }
