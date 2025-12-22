@@ -7,6 +7,7 @@ import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -25,6 +26,8 @@ public class TrainerService {
     private TrainerDao trainerDao;
     private UserService userService;
     private TrainingTypeService trainingTypeService;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     public void setTrainerDao(TrainerDao trainerDao) {
@@ -87,7 +90,9 @@ public class TrainerService {
         trainer.setFirstName(user.getFirstName());
         trainer.setLastName(user.getLastName());
         trainer.setUsername(user.getUsername());
-        trainer.setPassword(user.getPassword());
+        // Store encoded password in DB
+        String encodedPassword = passwordEncoder.encode(user.getPassword());
+        trainer.setPassword(encodedPassword);
         trainer.setActive(user.isActive());
         trainer.setSpecialization(specialization);
 
@@ -281,7 +286,7 @@ public class TrainerService {
         }
 
         Trainer trainer = trainerOpt.get();
-        trainer.setPassword(newPassword);
+        trainer.setPassword(passwordEncoder.encode(newPassword));
         trainerDao.update(trainer);
 
         logger.info("Password changed successfully for trainer: {}", username);
@@ -305,7 +310,7 @@ public class TrainerService {
         }
 
         Trainer trainer = trainerOpt.get();
-        boolean authenticated = password != null && password.equals(trainer.getPassword());
+        boolean authenticated = password != null && passwordEncoder.matches(password, trainer.getPassword());
 
         if (authenticated) {
             logger.debug("Trainer authenticated successfully: {}", username);
