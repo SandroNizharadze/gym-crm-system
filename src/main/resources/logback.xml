@@ -20,20 +20,7 @@
         </rollingPolicy>
     </appender>
 
-    <!-- REST API Request/Response logging -->
-    <logger name="filter.RequestLoggingFilter" level="INFO" />
-    <logger name="filter.TransactionIdFilter" level="DEBUG" />
-
-    <!-- Application loggers -->
-    <logger name="controller" level="DEBUG" />
-    <logger name="service" level="DEBUG" />
-    <logger name="dao" level="DEBUG" />
-
-    <!-- Spring Framework loggers -->
-    <logger name="org.springframework" level="INFO" />
-    <logger name="org.springframework.web" level="DEBUG" />
-
-    <!-- Root logger -->
+    <!-- Root logger - logging levels are managed in application.yml -->
     <root level="INFO">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />

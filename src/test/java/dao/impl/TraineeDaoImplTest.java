@@ -1,8 +1,8 @@
 package dao.impl;
 
+import jakarta.persistence.EntityManager;
 import model.Trainee;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 public class TraineeDaoImplTest {
 
     @Mock
-    private SessionFactory sessionFactory;
+    private EntityManager entityManager;
 
     @Mock
     private Session session;
@@ -42,14 +42,14 @@ public class TraineeDaoImplTest {
         testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "password123", true,
                 LocalDate.of(1990, 1, 1), "123 Main St");
 
-        // Setup sessionFactory mock
-        lenient().when(sessionFactory.getCurrentSession()).thenReturn(session);
+        // Setup EntityManager mock to return Session when unwrapped
+        lenient().when(entityManager.unwrap(Session.class)).thenReturn(session);
     }
 
     @Test
     void testCreate_Success() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         doNothing().when(session).persist(any(Trainee.class));
 
         // Act
@@ -64,7 +64,7 @@ public class TraineeDaoImplTest {
     @Test
     void testUpdate_Success() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.merge(any(Trainee.class))).thenReturn(testTrainee);
 
         // Act
@@ -82,6 +82,7 @@ public class TraineeDaoImplTest {
         Trainee traineeWithoutId = new Trainee();
         traineeWithoutId.setFirstName("John");
         traineeWithoutId.setId(null);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> traineeDao.update(traineeWithoutId));
@@ -90,7 +91,7 @@ public class TraineeDaoImplTest {
     @Test
     void testDelete_Success() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.get(Trainee.class, 1L)).thenReturn(testTrainee);
         doNothing().when(session).remove(testTrainee);
 
@@ -105,7 +106,7 @@ public class TraineeDaoImplTest {
     @Test
     void testDelete_NotFound() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.get(Trainee.class, 1L)).thenReturn(null);
 
         // Act
@@ -119,7 +120,7 @@ public class TraineeDaoImplTest {
     @Test
     void testFindById_Found() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.get(Trainee.class, 1L)).thenReturn(testTrainee);
 
         // Act
@@ -133,7 +134,7 @@ public class TraineeDaoImplTest {
     @Test
     void testFindById_NotFound() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.get(Trainee.class, 1L)).thenReturn(null);
 
         // Act
@@ -147,7 +148,7 @@ public class TraineeDaoImplTest {
     @SuppressWarnings("unchecked")
     void testFindByUsername_Found() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.createQuery(anyString(), eq(Trainee.class))).thenReturn(query);
         when(query.setParameter(eq("username"), anyString())).thenReturn(query);
         when(query.uniqueResultOptional()).thenReturn(Optional.of(testTrainee));
@@ -164,7 +165,7 @@ public class TraineeDaoImplTest {
     @SuppressWarnings("unchecked")
     void testFindByUsername_NotFound() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.createQuery(anyString(), eq(Trainee.class))).thenReturn(query);
         when(query.setParameter(eq("username"), anyString())).thenReturn(query);
         when(query.uniqueResultOptional()).thenReturn(Optional.empty());
@@ -181,7 +182,7 @@ public class TraineeDaoImplTest {
     void testFindAll() {
         // Arrange
         List<Trainee> trainees = Arrays.asList(testTrainee);
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.createQuery(anyString(), eq(Trainee.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(trainees);
 
@@ -198,7 +199,7 @@ public class TraineeDaoImplTest {
     @SuppressWarnings("unchecked")
     void testDeleteByUsername_Success() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.createQuery(anyString(), eq(Trainee.class))).thenReturn(query);
         when(query.setParameter(eq("username"), anyString())).thenReturn(query);
         when(query.uniqueResultOptional()).thenReturn(Optional.of(testTrainee));
@@ -216,7 +217,7 @@ public class TraineeDaoImplTest {
     @SuppressWarnings("unchecked")
     void testDeleteByUsername_NotFound() {
         // Arrange
-        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(entityManager.unwrap(Session.class)).thenReturn(session);
         when(session.createQuery(anyString(), eq(Trainee.class))).thenReturn(query);
         when(query.setParameter(eq("username"), anyString())).thenReturn(query);
         when(query.uniqueResultOptional()).thenReturn(Optional.empty());
