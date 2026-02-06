@@ -1,11 +1,12 @@
 package service;
 
+import dao.TraineeDao;
+import dao.TrainerDao;
 import model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import storage.Storage;
 import util.PasswordGenerator;
 import util.UsernameGenerator;
 
@@ -13,29 +14,33 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Service for managing User operations
+ * Service for managing User operations.
  * Ensures global username uniqueness across all entity types (Trainee, Trainer)
+ * by querying the database through DAOs.
  */
 @Service
 public class UserService {
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
-    private final Storage storage;
+    private final TraineeDao traineeDao;
+    private final TrainerDao trainerDao;
     private final UsernameGenerator usernameGenerator;
     private final PasswordGenerator passwordGenerator;
 
     @Autowired
-    public UserService(Storage storage,
-            UsernameGenerator usernameGenerator,
-            PasswordGenerator passwordGenerator) {
-        this.storage = storage;
+    public UserService(TraineeDao traineeDao,
+                       TrainerDao trainerDao,
+                       UsernameGenerator usernameGenerator,
+                       PasswordGenerator passwordGenerator) {
+        this.traineeDao = traineeDao;
+        this.trainerDao = trainerDao;
         this.usernameGenerator = usernameGenerator;
         this.passwordGenerator = passwordGenerator;
         logger.info("UserService initialized");
     }
 
     /**
-     * Create a new User with guaranteed unique username across all entities
+     * Create a new User with guaranteed unique username across all entities.
      *
      * @param firstName first name
      * @param lastName  last name
@@ -48,7 +53,7 @@ public class UserService {
         // Validate inputs
         validateUserInputs(firstName, lastName);
 
-        // Get all existing usernames globally (from both Trainees and Trainers)
+        // Get all existing usernames globally (from both Trainees and Trainers in DB)
         Set<String> existingUsernames = getAllExistingUsernames();
 
         // Generate unique username and password
@@ -63,18 +68,18 @@ public class UserService {
     }
 
     /**
-     * Get all existing usernames from BOTH Trainees and Trainers
-     * This ensures global uniqueness across all entity types
+     * Get all existing usernames from BOTH Trainees and Trainers in the database.
+     * This ensures global uniqueness across all entity types.
      *
      * @return set of all existing usernames
      */
     public Set<String> getAllExistingUsernames() {
-        Set<String> usernames = storage.getTraineeStorage().values().stream()
+        Set<String> usernames = traineeDao.findAll().stream()
                 .map(trainee -> trainee.getUsername())
                 .collect(Collectors.toSet());
 
         // Add trainer usernames to the same set
-        usernames.addAll(storage.getTrainerStorage().values().stream()
+        usernames.addAll(trainerDao.findAll().stream()
                 .map(trainer -> trainer.getUsername())
                 .collect(Collectors.toSet()));
 

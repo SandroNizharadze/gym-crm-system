@@ -163,10 +163,12 @@ public class TrainerController {
 
         // Helper methods for mapping
         private TrainerProfileResponse mapToProfileResponse(Trainer trainer) {
-                List<TraineeSummaryResponse> trainees = traineeService.getTraineesForTrainer(trainer.getUsername())
-                                .stream()
-                                .map(this::mapToTraineeSummary)
-                                .collect(Collectors.toList());
+                // Use the trainer's own ManyToMany relationship to get assigned trainees
+                List<TraineeSummaryResponse> trainees = trainer.getTrainees() != null
+                                ? trainer.getTrainees().stream()
+                                                .map(this::mapToTraineeSummary)
+                                                .collect(Collectors.toList())
+                                : List.of();
 
                 return new TrainerProfileResponse(
                                 trainer.getUsername(),

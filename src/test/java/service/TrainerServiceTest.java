@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Arrays;
 import java.util.List;
@@ -36,6 +37,9 @@ class TrainerServiceTest {
     @Mock
     private TrainingTypeService trainingTypeService;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private TrainerService trainerService;
 
@@ -56,6 +60,10 @@ class TrainerServiceTest {
 
         testUser = new User("John", "Doe", "John.Doe", "Pass123456", true);
         testTrainer = new Trainer(1L, "John", "Doe", "John.Doe", "Pass123456", true, yogaType);
+
+        // passwordEncoder stubs used by createTrainer, authenticateTrainer, changePassword
+        lenient().when(passwordEncoder.encode(anyString())).thenReturn("$2a$10$encodedHash");
+        lenient().when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
     }
 
     @Test

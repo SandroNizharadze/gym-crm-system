@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,38 +17,37 @@ import java.util.List;
  * Initializes the database with constant training type values.
  * Training types are predefined and cannot be modified from the application.
  * Uses CommandLineRunner to ensure execution after all beans are initialized.
+ *
+ * Uses TransactionTemplate instead of @Transactional because
+ * CommandLineRunner.run() is called directly by Spring Boot (not through a
+ * proxy),
+ * so declarative @Transactional would not be effective.
  */
 @Component
 @Order(1)
-@org.springframework.context.annotation.Profile("!test") // Disable for test profile to verify app starts
+@org.springframework.context.annotation.Profile("!test")
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
 
     private final TrainingTypeDao trainingTypeDao;
+    private final TransactionTemplate txTemplate;
 
     // Predefined training types (constants)
     private static final List<String> TRAINING_TYPES = Arrays.asList(
-            "Fitness",
-            "Yoga",
-            "Zumba",
-            "Stretching",
-            "Resistance",
-            "Cardio",
-            "Weightlifting",
-            "CrossFit",
-            "Pilates",
-            "Boxing");
+            "Fitness", "Yoga", "Zumba", "Stretching", "Resistance",
+            "Cardio", "Weightlifting", "CrossFit", "Pilates", "Boxing");
 
-    public DataInitializer(TrainingTypeDao trainingTypeDao) {
+    public DataInitializer(TrainingTypeDao trainingTypeDao,
+            PlatformTransactionManager transactionManager) {
         this.trainingTypeDao = trainingTypeDao;
+        this.txTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
     public void run(String... args) {
         logger.info("Starting data initialization...");
-        initializeTrainingTypes();
+        txTemplate.executeWithoutResult(status -> initializeTrainingTypes());
         logger.info("Data initialization completed.");
     }
 
@@ -67,7 +68,8 @@ public class DataInitializer implements CommandLineRunner {
                 }
                 logger.info("Successfully initialized {} training types.", TRAINING_TYPES.size());
             } else {
-                logger.info("Training types already initialized. Found {} existing types.", existingTypes.size());
+                logger.info("Training types already initialized. Found {} existing types.",
+                        existingTypes.size());
             }
 
         } catch (Exception e) {

@@ -1,30 +1,22 @@
 package config;
 
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.PropertySource;
 
 /**
  * Spring Java-based configuration for Gym CRM application.
+ * Component scanning is handled by GymCrmApplication's @SpringBootApplication.
  */
 @Configuration
-@ComponentScan(basePackages = {
-        "storage",
-        "dao",
-        "service",
-        "util",
-        "facade"
-})
 @PropertySource("classpath:application.properties")
-@Import(HibernateConfig.class)
 public class AppConfig {
 
-    // All beans are configured via annotations
-    // Component scanning will automatically detect:
-    // - @Component (Storage, Utilities)
-    // - @Repository (DAOs)
-    // - @Service (Services)
+    // Component scanning is handled by GymCrmApplication's @SpringBootApplication
+    // which scans: com.gymcrm, controller, service, dao, facade, config, filter,
+    // exception, util, storage
     //
-    // Hibernate configuration imported from HibernateConfig
+    // Hibernate SessionFactory is provided by JpaConfig (unwraps from Spring Boot's
+    // EntityManagerFactory)
+    // HibernateConfig is excluded - Spring Boot JPA auto-configuration handles
+    // DataSource/EntityManagerFactory
 }

@@ -1,15 +1,14 @@
 package dao.impl;
 
 import dao.TraineeDao;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import model.Trainee;
 import model.Trainer;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Hibernate implementation of TraineeDao
+ * Hibernate implementation of TraineeDao.
+ * Uses JPA EntityManager and unwraps Hibernate Session for native Hibernate queries.
  */
 @Repository
 @Transactional
@@ -25,17 +25,17 @@ public class TraineeDaoImpl implements TraineeDao {
 
     private static final Logger logger = LoggerFactory.getLogger(TraineeDaoImpl.class);
 
-    private final SessionFactory sessionFactory;
+    @PersistenceContext
+    private EntityManager entityManager;
 
-    @Autowired
-    public TraineeDaoImpl(@Lazy SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
+    private Session getSession() {
+        return entityManager.unwrap(Session.class);
     }
 
     @Override
     public Trainee create(Trainee trainee) {
         logger.info("Creating trainee: {}", trainee.getUsername());
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         session.persist(trainee);
         logger.debug("Trainee created with ID: {}", trainee.getId());
         return trainee;
@@ -44,7 +44,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public Trainee update(Trainee trainee) {
         logger.info("Updating trainee with ID: {}", trainee.getId());
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         if (trainee.getId() == null) {
             logger.error("Trainee ID is null for update");
@@ -59,7 +59,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public boolean delete(Long id) {
         logger.info("Deleting trainee with ID: {}", id);
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         Trainee trainee = session.get(Trainee.class, id);
         if (trainee == null) {
@@ -75,7 +75,6 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public boolean deleteByUsername(String username) {
         logger.info("Deleting trainee with username: {}", username);
-        Session session = sessionFactory.getCurrentSession();
         
         Optional<Trainee> traineeOpt = findByUsername(username);
         if (traineeOpt.isEmpty()) {
@@ -84,7 +83,7 @@ public class TraineeDaoImpl implements TraineeDao {
         }
         
         Trainee trainee = traineeOpt.get();
-        session.remove(trainee);
+        getSession().remove(trainee);
         logger.debug("Trainee with username: {} deleted successfully (cascade)", username);
         return true;
     }
@@ -92,7 +91,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public Optional<Trainee> findById(Long id) {
         logger.debug("Finding trainee with ID: {}", id);
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         Trainee trainee = session.get(Trainee.class, id);
         return Optional.ofNullable(trainee);
     }
@@ -100,10 +99,10 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public Optional<Trainee> findByUsername(String username) {
         logger.debug("Finding trainee with username: {}", username);
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         Query<Trainee> query = session.createQuery(
-                "SELECT t FROM Trainee t WHERE t.username = :username", Trainee.class);
+                "SELECT DISTINCT t FROM Trainee t LEFT JOIN FETCH t.trainers WHERE t.username = :username", Trainee.class);
         query.setParameter("username", username);
         
         return query.uniqueResultOptional();
@@ -112,7 +111,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public List<Trainee> findAll() {
         logger.debug("Retrieving all trainees");
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         Query<Trainee> query = session.createQuery("FROM Trainee", Trainee.class);
         return query.getResultList();
@@ -121,7 +120,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public List<Trainer> findUnassignedTrainers(String username) {
         logger.debug("Finding unassigned trainers for trainee: {}", username);
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         String hql = "SELECT tr FROM Trainer tr WHERE tr NOT IN " +
                 "(SELECT DISTINCT trainer FROM Trainee t JOIN t.trainers trainer WHERE t.username = :username)";
@@ -135,7 +134,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public void updateTrainersList(String traineeUsername, List<String> trainerUsernames) {
         logger.info("Updating trainers list for trainee: {}", traineeUsername);
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         
         Optional<Trainee> traineeOpt = findByUsername(traineeUsername);
         if (traineeOpt.isEmpty()) {
@@ -169,7 +168,7 @@ public class TraineeDaoImpl implements TraineeDao {
     @Override
     public boolean existsAny() {
         logger.debug("Checking if any trainee records exist (lightweight ping)");
-        Session session = sessionFactory.getCurrentSession();
+        Session session = getSession();
         Integer result = session.createQuery("SELECT 1 FROM Trainee", Integer.class)
                 .setMaxResults(1)
                 .uniqueResult();

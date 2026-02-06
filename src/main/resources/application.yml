@@ -18,7 +18,7 @@ spring:
           batch_size: 20
         order_inserts: true
         order_updates: true
-        current_session_context_class: org.springframework.orm.hibernate5.SpringSessionContext
+        # Sessions obtained via EntityManager.unwrap(Session.class) — no CurrentSessionContext needed
 
   # Jackson Configuration
   jackson:
@@ -47,11 +47,12 @@ management:
     db:
       enabled: true
   metrics:
-    export:
-      prometheus:
-        enabled: true
     tags:
       application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 # Springdoc OpenAPI Configuration
 springdoc:

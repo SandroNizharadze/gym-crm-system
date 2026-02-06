@@ -2,14 +2,17 @@ package com.gymcrm.controller;
 
 import com.gymcrm.metrics.GymMetricsService;
 import com.gymcrm.security.JwtTokenProvider;
+import dto.request.ChangePasswordRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import service.TraineeService;
 import service.TrainerService;
 
@@ -18,13 +21,16 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Simple authentication controller:
- * - /api/auth/login returns JWT Bearer token
- * - /api/auth/logout just relies on client to discard the token
- * Includes a very basic in-memory brute-force protection.
+ * Authentication controller:
+ * - POST /api/auth/login  — authenticate and return JWT Bearer token
+ * - PUT  /api/auth/change-password — change user password
+ * - POST /api/auth/logout — client-side token discard
+ *
+ * Includes in-memory brute-force protection (3 failures → 5 min block).
  */
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication", description = "Authentication and password management endpoints")
 public class AuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
@@ -50,7 +56,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    @Operation(summary = "Login", description = "Authenticate user with username and password, returns JWT token")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Login successful, JWT token returned"),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials"),
+            @ApiResponse(responseCode = "429", description = "Too many failed attempts, user temporarily blocked")
+    })
+    public ResponseEntity<?> login(@RequestBody @Valid dto.request.LoginRequest request) {
         String username = request.getUsername();
         String password = request.getPassword();
 
@@ -88,12 +100,60 @@ public class AuthController {
         ));
     }
 
+    @PutMapping("/change-password")
+    @Operation(summary = "Change Password", description = "Change user password with old password verification")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Password changed successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid old password or validation error")
+    })
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        logger.info("Password change request for username: {}", request.getUsername());
+
+        // Try trainee first; if the user is not a trainee, try trainer.
+        // We catch the exception from trainee auth failure so we can fall through to trainer.
+        boolean changed = false;
+        try {
+            changed = traineeService.changePassword(
+                    request.getUsername(),
+                    request.getOldPassword(),
+                    request.getNewPassword()
+            );
+        } catch (IllegalArgumentException e) {
+            logger.debug("Trainee password change failed for {}, trying trainer", request.getUsername());
+        }
+
+        if (!changed) {
+            try {
+                changed = trainerService.changePassword(
+                        request.getUsername(),
+                        request.getOldPassword(),
+                        request.getNewPassword()
+                );
+            } catch (IllegalArgumentException e) {
+                logger.debug("Trainer password change also failed for {}", request.getUsername());
+            }
+        }
+
+        if (!changed) {
+            logger.warn("Password change failed for username: {}", request.getUsername());
+            throw new IllegalArgumentException("Password change failed. Invalid credentials.");
+        }
+
+        logger.info("Password changed successfully for username: {}", request.getUsername());
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/logout")
+    @Operation(summary = "Logout", description = "Logout (client should discard the token)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Logged out successfully")
+    })
     public ResponseEntity<?> logout() {
-        // For simplicity we rely on the client to discard the token.
         logger.info("Logout endpoint called");
         return ResponseEntity.ok(Map.of("message", "Logged out"));
     }
+
+    // ==================== Brute-force protection ====================
 
     private boolean isBlocked(String username) {
         LoginAttempt attempt = attempts.get(username);
@@ -120,32 +180,9 @@ public class AuthController {
         attempts.remove(username);
     }
 
-    public static class LoginRequest {
-        private String username;
-        private String password;
-
-        public String getUsername() {
-            return username;
-        }
-
-        public void setUsername(String username) {
-            this.username = username;
-        }
-
-        public String getPassword() {
-            return password;
-        }
-
-        public void setPassword(String password) {
-            this.password = password;
-        }
-    }
-
     private static class LoginAttempt {
         int count = 0;
         Instant lastAttempt;
         Instant blockedUntil;
     }
 }
-
-
