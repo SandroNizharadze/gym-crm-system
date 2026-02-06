@@ -196,7 +196,7 @@ public class TraineeController {
         traineeService.getTraineeByUsername(username)
                 .orElseThrow(() -> new NoSuchElementException("Trainee not found: " + username));
 
-        List<Trainer> trainers = trainerService.getNotAssignedTrainers(username);
+        List<Trainer> trainers = traineeService.getUnassignedTrainers(username);
 
         List<TrainerSummaryResponse> response = trainers.stream()
                 .map(this::mapToTrainerSummary)
@@ -229,10 +229,12 @@ public class TraineeController {
 
     // Helper methods for mapping
     private TraineeProfileResponse mapToProfileResponse(Trainee trainee) {
-        List<TrainerSummaryResponse> trainers = trainerService.getTrainersForTrainee(trainee.getUsername())
-                .stream()
-                .map(this::mapToTrainerSummary)
-                .collect(Collectors.toList());
+        // Use the trainee's own ManyToMany relationship to get assigned trainers
+        List<TrainerSummaryResponse> trainers = trainee.getTrainers() != null
+                ? trainee.getTrainers().stream()
+                        .map(this::mapToTrainerSummary)
+                        .collect(Collectors.toList())
+                : List.of();
 
         return new TraineeProfileResponse(
                 trainee.getUsername(),

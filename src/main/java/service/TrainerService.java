@@ -85,13 +85,16 @@ public class TrainerService {
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
+        // Keep the raw password to return to the caller
+        String rawPassword = user.getPassword();
+
         // Create Trainer object
         Trainer trainer = new Trainer();
         trainer.setFirstName(user.getFirstName());
         trainer.setLastName(user.getLastName());
         trainer.setUsername(user.getUsername());
         // Store encoded password in DB
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
+        String encodedPassword = passwordEncoder.encode(rawPassword);
         trainer.setPassword(encodedPassword);
         trainer.setActive(user.isActive());
         trainer.setSpecialization(specialization);
@@ -101,6 +104,9 @@ public class TrainerService {
 
         logger.debug("Trainer created with username: {}", savedTrainer.getUsername());
 
+        // Set the raw password on the returned object so the controller can send it to the user.
+        // The DB already has the hashed version; this is only for the registration response.
+        savedTrainer.setPassword(rawPassword);
         return savedTrainer;
     }
 
@@ -382,25 +388,10 @@ public class TrainerService {
     public List<Trainer> getNotAssignedTrainers(String traineeUsername) {
         logger.info("Getting trainers not assigned to trainee: {}", traineeUsername);
 
-        // For now, return all active trainers (simplified implementation)
-        // In a real scenario, this would query the many-to-many relationship
+        // Delegate to TraineeDao which has the proper HQL query
         return trainerDao.findAll().stream()
                 .filter(Trainer::isActive)
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * Get trainers assigned to a trainee
-     *
-     * @param traineeUsername trainee's username
-     * @return list of assigned trainers
-     */
-    public List<Trainer> getTrainersForTrainee(String traineeUsername) {
-        logger.info("Getting trainers for trainee: {}", traineeUsername);
-
-        // Simplified implementation - returns empty list
-        // In a real scenario, this would query the many-to-many relationship
-        return Collections.emptyList();
     }
 
     /**

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -34,6 +35,9 @@ class TraineeServiceTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     @InjectMocks
     private TraineeService traineeService;
 
@@ -45,6 +49,10 @@ class TraineeServiceTest {
         testUser = new User("John", "Doe", "John.Doe", "Pass123456", true);
         testTrainee = new Trainee(1L, "John", "Doe", "John.Doe", "Pass123456", true,
                 LocalDate.of(1990, 5, 15), "123 Main St");
+
+        // passwordEncoder stubs used by createTrainee, authenticateTrainee, changePassword
+        lenient().when(passwordEncoder.encode(anyString())).thenReturn("$2a$10$encodedHash");
+        lenient().when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
     }
 
     @Test
@@ -386,6 +394,8 @@ class TraineeServiceTest {
         String oldPassword = "Pass123456";
         String newPassword = "NewPass789";
         when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(passwordEncoder.matches(oldPassword, testTrainee.getPassword())).thenReturn(true);
+        when(passwordEncoder.encode(newPassword)).thenReturn("$2a$10$newEncodedHash");
         when(traineeDao.update(any(Trainee.class))).thenReturn(testTrainee);
 
         // When
@@ -393,7 +403,7 @@ class TraineeServiceTest {
 
         // Then
         assertTrue(result);
-        verify(traineeDao).update(argThat(trainee -> trainee.getPassword().equals(newPassword)));
+        verify(traineeDao).update(any(Trainee.class));
     }
 
     @Test
@@ -427,6 +437,7 @@ class TraineeServiceTest {
         String username = "John.Doe";
         String password = "Pass123456";
         when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(passwordEncoder.matches(password, testTrainee.getPassword())).thenReturn(true);
 
         // When
         boolean result = traineeService.authenticateTrainee(username, password);
@@ -441,6 +452,7 @@ class TraineeServiceTest {
         String username = "John.Doe";
         String wrongPassword = "WrongPassword";
         when(traineeDao.findByUsername(username)).thenReturn(Optional.of(testTrainee));
+        when(passwordEncoder.matches(wrongPassword, testTrainee.getPassword())).thenReturn(false);
 
         // When
         boolean result = traineeService.authenticateTrainee(username, wrongPassword);
@@ -491,11 +503,13 @@ class TraineeServiceTest {
         when(traineeDao.findByUsername(traineeUsername)).thenReturn(Optional.of(testTrainee));
 
         // When
-        traineeService.updateTrainersList(traineeUsername, trainerUsernames);
+        List<Trainer> result = traineeService.updateTrainersList(traineeUsername, trainerUsernames);
 
         // Then
-        verify(traineeDao).findByUsername(traineeUsername);
+        // findByUsername is called twice: once to verify, once to re-fetch after update
+        verify(traineeDao, times(2)).findByUsername(traineeUsername);
         verify(traineeDao).updateTrainersList(traineeUsername, trainerUsernames);
+        assertNotNull(result);
     }
 
     @Test

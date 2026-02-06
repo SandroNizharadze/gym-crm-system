@@ -1,36 +1,18 @@
 package config;
 
-import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.SessionFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
 
 /**
- * JPA Configuration to expose SessionFactory for Hibernate-based DAOs.
- * This provides backward compatibility with existing DAO implementations.
+ * JPA Configuration.
+ *
+ * DAOs obtain the Hibernate Session by injecting JPA EntityManager
+ * and calling entityManager.unwrap(Session.class).
+ * This avoids the circular reference that occurs when declaring a
+ * SessionFactory @Bean (since SessionFactory extends EntityManagerFactory
+ * in Hibernate 6, Spring Boot's auto-configuration backs off).
  */
 @Configuration
 public class JpaConfig {
-
-    private static final Logger logger = LoggerFactory.getLogger(JpaConfig.class);
-
-    /**
-     * Creates SessionFactory by unwrapping from EntityManagerFactory.
-     * The EntityManagerFactory is created by Spring Boot's JPA auto-configuration.
-     * @Lazy ensures this bean is created after EntityManagerFactory is available.
-     * @ConditionalOnBean ensures it only creates when EntityManagerFactory exists.
-     */
-    @Bean
-    @Lazy
-    @ConditionalOnBean(EntityManagerFactory.class)
-    public SessionFactory sessionFactory(EntityManagerFactory emf) {
-        logger.info("Creating SessionFactory from EntityManagerFactory...");
-        SessionFactory sf = emf.unwrap(SessionFactory.class);
-        logger.info("SessionFactory created successfully");
-        return sf;
-    }
+    // No @Bean definitions needed — DAOs use @PersistenceContext EntityManager
+    // directly.
 }

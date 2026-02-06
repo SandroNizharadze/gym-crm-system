@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import service.TrainerService;
@@ -19,7 +20,7 @@ public class TrainerServiceHealthIndicator implements HealthIndicator {
 
     private final TrainerService trainerService;
 
-    public TrainerServiceHealthIndicator(TrainerService trainerService) {
+    public TrainerServiceHealthIndicator(@Lazy TrainerService trainerService) {
         this.trainerService = trainerService;
     }
 

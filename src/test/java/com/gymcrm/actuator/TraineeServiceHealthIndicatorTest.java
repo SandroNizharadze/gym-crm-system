@@ -1,6 +1,5 @@
 package com.gymcrm.actuator;
 
-import model.Trainee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,9 +8,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.Status;
 import service.TraineeService;
-
-import java.util.Arrays;
-import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -32,9 +28,7 @@ class TraineeServiceHealthIndicatorTest {
     @Test
     void health_WhenServiceOperational_ReturnsUp() {
         // Given
-        Trainee trainee1 = new Trainee();
-        Trainee trainee2 = new Trainee();
-        when(traineeService.getAllTrainees()).thenReturn(Arrays.asList(trainee1, trainee2));
+        when(traineeService.isAlive()).thenReturn(true);
 
         // When
         Health health = healthIndicator.health();
@@ -43,27 +37,27 @@ class TraineeServiceHealthIndicatorTest {
         assertEquals(Status.UP, health.getStatus());
         assertEquals("TraineeService", health.getDetails().get("service"));
         assertEquals("Operational", health.getDetails().get("status"));
-        assertEquals(2, health.getDetails().get("totalTrainees"));
     }
 
     @Test
-    void health_WhenNoTrainees_ReturnsUpWithZeroCount() {
+    void health_WhenServiceNotAlive_ReturnsDown() {
         // Given
-        when(traineeService.getAllTrainees()).thenReturn(Collections.emptyList());
+        when(traineeService.isAlive()).thenReturn(false);
 
         // When
         Health health = healthIndicator.health();
 
         // Then
-        assertEquals(Status.UP, health.getStatus());
-        assertEquals(0, health.getDetails().get("totalTrainees"));
+        assertEquals(Status.DOWN, health.getStatus());
+        assertEquals("TraineeService", health.getDetails().get("service"));
+        assertEquals("Not alive", health.getDetails().get("status"));
     }
 
     @Test
     void health_WhenServiceThrowsException_ReturnsDown() {
         // Given
         RuntimeException exception = new RuntimeException("Service unavailable");
-        when(traineeService.getAllTrainees()).thenThrow(exception);
+        when(traineeService.isAlive()).thenThrow(exception);
 
         // When
         Health health = healthIndicator.health();
@@ -74,5 +68,3 @@ class TraineeServiceHealthIndicatorTest {
         assertEquals("Service unavailable", health.getDetails().get("error"));
     }
 }
-
-

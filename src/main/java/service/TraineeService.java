@@ -72,13 +72,16 @@ public class TraineeService {
         // Create User with globally unique username via UserService
         User user = userService.createUser(firstName, lastName, isActive);
 
+        // Keep the raw password to return to the caller
+        String rawPassword = user.getPassword();
+
         // Create Trainee object
         Trainee trainee = new Trainee();
         trainee.setFirstName(user.getFirstName());
         trainee.setLastName(user.getLastName());
         trainee.setUsername(user.getUsername());
         // Store encoded password in DB
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
+        String encodedPassword = passwordEncoder.encode(rawPassword);
         trainee.setPassword(encodedPassword);
         trainee.setActive(user.isActive());
         trainee.setDateOfBirth(dateOfBirth);
@@ -88,6 +91,10 @@ public class TraineeService {
         Trainee createdTrainee = traineeDao.create(trainee);
 
         logger.info("Trainee profile created successfully with username: {}", trainee.getUsername());
+
+        // Set the raw password on the returned object so the controller can send it to the user.
+        // The DB already has the hashed version; this is only for the registration response.
+        createdTrainee.setPassword(rawPassword);
         return createdTrainee;
     }
 
@@ -366,8 +373,10 @@ public class TraineeService {
         traineeDao.updateTrainersList(traineeUsername, trainerUsernames);
         logger.info("Trainers list updated for trainee: {}", traineeUsername);
 
-        // Return the updated trainers list (simplified - return empty for now)
-        return Collections.emptyList();
+        // Re-fetch the trainee to get the updated trainers list from the DB
+        Trainee updatedTrainee = traineeDao.findByUsername(traineeUsername)
+                .orElseThrow(() -> new IllegalArgumentException("Trainee not found after update: " + traineeUsername));
+        return new java.util.ArrayList<>(updatedTrainee.getTrainers());
     }
 
     /**
