@@ -27,7 +27,7 @@ spring:
 # Local-specific logging
 logging:
   level:
-    root: INFO
+    root: DEBUG
     # Application loggers - set to INFO to reduce noise, DEBUG only when troubleshooting
     com.gymcrm: INFO
     com.gymcrm.actuator: INFO  # Health indicators - reduce verbosity

@@ -54,9 +54,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/trainees/register", "/api/trainers/register")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        // Actuator and docs can stay open for simplicity
-                        .requestMatchers("/actuator/**", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**")
-                        .permitAll()
+                        // Actuator and Swagger UI - allow public access
+                        .requestMatchers("/actuator/**").permitAll()
+                        // Swagger UI paths (Springdoc OpenAPI)
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/swagger-ui/index.html").permitAll()
+                        .requestMatchers("/api-docs/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
+                        // Error page (needed for proper error handling)
+                        .requestMatchers("/error").permitAll()
                         // Everything else requires authentication
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
