@@ -73,3 +73,22 @@ eureka:
     service-url:
         defaultZone: http://localhost:8761/eureka/
 
+# Workload Service Configuration
+workload:
+  service:
+    url: http://gym-workload-service
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      workloadService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+
