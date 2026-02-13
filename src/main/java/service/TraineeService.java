@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -104,8 +105,10 @@ public class TraineeService {
 
         logger.info("Trainee profile created successfully with username: {}", trainee.getUsername());
 
-        // Set the raw password on the returned object so the controller can send it to the user.
-        // The DB already has the hashed version; this is only for the registration response.
+        // Set the raw password on the returned object so the controller can send it to
+        // the user.
+        // The DB already has the hashed version; this is only for the registration
+        // response.
         createdTrainee.setPassword(rawPassword);
         return createdTrainee;
     }
@@ -219,6 +222,7 @@ public class TraineeService {
      * @param username trainee's username
      * @return true if deleted, false if not found
      */
+    @Transactional
     public boolean deleteTraineeByUsername(String username) {
         logger.info("Deleting trainee profile with username: {}", username);
 
@@ -230,39 +234,60 @@ public class TraineeService {
         }
 
         Trainee trainee = traineeOpt.get();
-        
+
         // Get all trainings for this trainee BEFORE deletion (they will be cascade deleted)
         List<model.Training> trainings = trainingService.getTrainingsByTraineeId(trainee.getId());
         logger.info("Found {} trainings for trainee {} that will be deleted", trainings.size(), username);
+
+        // Extract trainer information BEFORE deletion (while Hibernate session is still open)
+        // Store training data needed for workload notifications
+        List<TrainingWorkloadData> workloadDataList = trainings.stream()
+                .map(training -> {
+                    try {
+                        model.Trainer trainer = training.getTrainer(); // Access lazy trainer while session is open
+                        if (trainer != null) {
+                            return new TrainingWorkloadData(
+                                    trainer.getUsername(),
+                                    trainer.getFirstName(),
+                                    trainer.getLastName(),
+                                    trainer.isActive(),
+                                    training.getTrainingDate(),
+                                    training.getTrainingDuration());
+                        }
+                    } catch (Exception e) {
+                        logger.warn(
+                                "Failed to extract trainer info for training ID: {}. Skipping workload notification.",
+                                training.getId(), e);
+                    }
+                    return null;
+                })
+                .filter(data -> data != null)
+                .toList();
 
         // Delete the trainee (cascade will delete trainings)
         boolean deleted = traineeDao.deleteByUsername(username);
 
         if (deleted) {
             logger.info("Trainee profile and associated trainings deleted successfully: {}", username);
-            
-            // Notify workload service about each deleted training
-            for (model.Training training : trainings) {
+
+            // Notify workload service about each deleted training using pre-extracted data
+            for (TrainingWorkloadData workloadData : workloadDataList) {
                 try {
-                    model.Trainer trainer = training.getTrainer();
-                    if (trainer != null) {
-                        dto.request.WorkloadRequest workloadRequest = new dto.request.WorkloadRequest(
-                                trainer.getUsername(),
-                                trainer.getFirstName(),
-                                trainer.getLastName(),
-                                trainer.isActive(),
-                                training.getTrainingDate(),
-                                training.getTrainingDuration(),
-                                "DELETE"
-                        );
-                        workloadClient.sendWorkloadRequest(workloadRequest);
-                        logger.debug("Notified workload service about deleted training for trainer: {}", 
-                                trainer.getUsername());
-                    }
+                    dto.request.WorkloadRequest workloadRequest = new dto.request.WorkloadRequest(
+                            workloadData.trainerUsername,
+                            workloadData.trainerFirstName,
+                            workloadData.trainerLastName,
+                            workloadData.trainerIsActive,
+                            workloadData.trainingDate,
+                            workloadData.trainingDuration,
+                            "DELETE");
+                    workloadClient.sendWorkloadRequest(workloadRequest);
+                    logger.debug("Notified workload service about deleted training for trainer: {}",
+                            workloadData.trainerUsername);
                 } catch (Exception e) {
                     logger.error("Failed to notify workload service about deleted training for trainer: {}. " +
-                            "Trainee was deleted but workload may be inconsistent.", 
-                            training.getTrainer() != null ? training.getTrainer().getUsername() : "unknown", e);
+                            "Trainee was deleted but workload may be inconsistent.",
+                            workloadData.trainerUsername, e);
                     // Don't fail - workload service failure shouldn't break trainee deletion
                 }
             }
@@ -271,6 +296,30 @@ public class TraineeService {
         }
 
         return deleted;
+    }
+
+    /**
+     * Helper class to store training workload data extracted before entity
+     * deletion.
+     * This avoids lazy loading issues after the Hibernate session is closed.
+     */
+    private static class TrainingWorkloadData {
+        final String trainerUsername;
+        final String trainerFirstName;
+        final String trainerLastName;
+        final boolean trainerIsActive;
+        final LocalDate trainingDate;
+        final Integer trainingDuration;
+
+        TrainingWorkloadData(String trainerUsername, String trainerFirstName, String trainerLastName,
+                boolean trainerIsActive, LocalDate trainingDate, Integer trainingDuration) {
+            this.trainerUsername = trainerUsername;
+            this.trainerFirstName = trainerFirstName;
+            this.trainerLastName = trainerLastName;
+            this.trainerIsActive = trainerIsActive;
+            this.trainingDate = trainingDate;
+            this.trainingDuration = trainingDuration;
+        }
     }
 
     /**
