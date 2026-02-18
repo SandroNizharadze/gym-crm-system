@@ -9,6 +9,14 @@ spring:
   main:
     allow-circular-references: true
 
+  # ActiveMQ Configuration
+  activemq:
+    broker-url: tcp://localhost:61616
+
+  jms:
+    template:
+      delivery-mode: non_persistent
+
   # JPA/Hibernate Configuration
   jpa:
     open-in-view: false
@@ -76,9 +84,7 @@ eureka:
 # Workload Service Configuration
 workload:
   service:
-    url: http://gym-workload-service
-
-# Resilience4j Circuit Breaker Configuration
+    url: http://gym-workload-service# Resilience4j Circuit Breaker Configuration
 resilience4j:
   circuitbreaker:
     instances:
