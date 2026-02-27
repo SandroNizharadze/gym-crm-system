@@ -25,6 +25,7 @@ public class TrainingService {
     private TraineeDao traineeDao;
     private TrainerDao trainerDao;
     private TrainingTypeService trainingTypeService;
+    private WorkloadClient workloadClient;
 
     @Autowired
     public void setTrainingDao(TrainingDao trainingDao) {
@@ -44,6 +45,11 @@ public class TrainingService {
     @Autowired
     public void setTrainingTypeService(TrainingTypeService trainingTypeService) {
         this.trainingTypeService = trainingTypeService;
+    }
+
+    @Autowired
+    public void setWorkloadClient(WorkloadClient workloadClient) {
+        this.workloadClient = workloadClient;
     }
 
     /**
@@ -201,6 +207,26 @@ public class TrainingService {
 
         Training savedTraining = trainingDao.create(training);
         logger.info("Training created successfully with ID: {}", savedTraining.getId());
+
+        // Notify workload service about the new training
+        try {
+            dto.request.WorkloadRequest workloadRequest = new dto.request.WorkloadRequest(
+                    trainer.getUsername(),
+                    trainer.getFirstName(),
+                    trainer.getLastName(),
+                    trainer.isActive(),
+                    trainingDate,
+                    trainingDuration,
+                    "ADD"
+            );
+            workloadClient.sendWorkloadRequest(workloadRequest);
+            logger.info("Workload service notified about new training for trainer: {}", trainerUsername);
+        } catch (Exception e) {
+            logger.error("Failed to notify workload service about new training. " +
+                    "Training was saved but workload may be inconsistent.", e);
+            // Don't fail the transaction - workload service failure shouldn't break training creation
+        }
+
         return savedTraining;
     }
 
