@@ -67,3 +67,9 @@ app:
   storage:
     data-file: classpath:data.txt
 
+# Eureka Client Configuration - Pointing to local Eureka server
+eureka:
+  client:
+    service-url:
+        defaultZone: http://localhost:8761/eureka/
+
