@@ -13,10 +13,6 @@ spring:
   activemq:
     broker-url: tcp://localhost:61616
 
-  jms:
-    template:
-      delivery-mode: non_persistent
-
   # JPA/Hibernate Configuration
   jpa:
     open-in-view: false
