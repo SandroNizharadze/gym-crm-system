@@ -8,14 +8,8 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Client for calling the workload microservice.
@@ -76,8 +70,7 @@ public class WorkloadClient {
         logger.warn("Circuit breaker fallback triggered for trainer: {}. " +
                 "Workload request not sent. Error: {}",
                 request.getTrainerUsername(), e.getMessage());
-        // In production, you might want to queue this for retry or log to a dead letter
-        // queue
+        // In production, you might want to queue this for retry or log to a dead letter queue
     }
 
     /**
